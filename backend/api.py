@@ -133,6 +133,14 @@ async def uploadFiles2API(query, links):
             link 1, link 2, link 3"
             IMPORTANTE: SIGUE SIEMPRE ÉSTA ESTRUCTURA Y NO HAGAS COSAS DIFERENTES. Ni metas una línea que ponga Resumen: ... ni nada por el estilo,
             SIGUE ESA ESTRUCTURA SIEMPRE.
+            
+            Aqui tienes un ejemplo para que te guies sobre como debería de ser una respuesta:
+            
+            Si quieres, te puedo ayudar a crear una plantilla de cálculo en tu hoja de cálculo o a orientar la configuración en tu ERP con ejemplos adaptados a tu catálogo.
+            ---------------
+            Punto de pedido
+            @@@@@@@@@@@@@@@
+            https://a3responde.wolterskluwer.com/es/s/article/como-crear-un-trabajador-autonomo, https://a3responde.wolterskluwer.com/es/s/article/como-hacer-una-afiliacion-de-un-trabajador-por-sistema-red, ...
         """
 
     list_files = FileManager.get_matrix_documents(folder_to_save)
