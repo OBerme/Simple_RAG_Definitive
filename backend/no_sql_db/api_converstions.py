@@ -6,6 +6,8 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from bson import ObjectId
 import uuid
 
+from database import MessageManager  # Del archivo 'database' importa la clase
+
 app = FastAPI()
 
 # Configuración de MongoDB
@@ -41,6 +43,21 @@ def conversation_helper(conv) -> dict:
     }
 
 # --- ENDPOINTS ---
+
+@app.post("/conversations/create_test")
+async def create_conversation(conversation: ConversationCreate):
+    
+    manager = MessageManager(MONGO_URL, "mi_chat_app")
+    nuevo_id = manager.create_message(
+        user_id=1, 
+        conversation_id="507f1f77bcf86cd799439011", # Un ID de ejemplo válido de Mongo
+        content="   Hola mundo desde Python   "       # Con espacios para probar el trim
+    )
+
+    print(f"ID del mensaje creado: {nuevo_id}")
+    return {"response": "conversation_created"}
+    
+    
 
 @app.post("/conversations/create")
 async def create_conversation(conversation: ConversationCreate):
