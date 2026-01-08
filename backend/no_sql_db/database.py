@@ -1,4 +1,4 @@
-from pymongo import MongoClient
+from pymongo import MongoClient,ASCENDING
 from bson import ObjectId
 from datetime import datetime
 
@@ -7,45 +7,70 @@ class MessageManager:
         # Conectamos a la base de datos
         self.client = MongoClient(connection_string)
         self.db = self.client[db_name]
-
-    def _get_collection_name(self, user_id):
-        """
-        Genera el nombre dinámico: user1_message
-        """
-        return f"user{user_id}_message"
-
-    def create_message(self, user_id, conversation_id, content, msg_type='text'):
-        """
-        Inserta un mensaje validando los datos (como hacía tu Schema)
-        """
         
-        # 1. Validación (Simulando 'required: true' y 'trim: true')
-        if not content or not isinstance(content, str):
-            raise ValueError("El campo 'content' es obligatorio y debe ser texto.")
+        self.db.users.create_index([("remoteId", ASCENDING)], unique=True)
+    
+    def get_or_create_conversation(self, remote_user_id, remote_conver_id, title):
+        """
+        Busca al usuario por su remoteId y devuelve el documento completo
+        (incluyendo el _id generado por MongoDB).
+        """
+        db_id = f"{remote_user_id}_conversation"
         
-        clean_content = content.strip() # Esto es el trim: true
+        # Upsert: Si no existe, lo crea. Si existe, lo devuelve.
+        conver = self.db[db_id].find_one_and_update(
+            {"remoteId": remote_conver_id},
+            {"$setOnInsert": {"remoteId": remote_conver_id, "title": title}},
+            upsert=True,
+            return_document=True
+        )
+        return conver
+    
+    def get_or_create_user(self, remote_id):
+        """
+        Busca al usuario por su remoteId y devuelve el documento completo
+        (incluyendo el _id generado por MongoDB).
+        """
+        clean_remote_id = remote_id.strip()
         
-        if not conversation_id:
-            raise ValueError("El 'conversationId' es obligatorio.")
-
-        # 2. Preparar el documento (Simulando los tipos y defaults)
+        # Upsert: Si no existe, lo crea. Si existe, lo devuelve.
+        user = self.db.users.find_one_and_update(
+            {"remoteId": clean_remote_id},
+            {"$setOnInsert": {"remoteId": clean_remote_id}},
+            upsert=True,
+            return_document=True
+        )
+        return user
+    
+    def create_message(self, conver_id, content, msg_type='text'):
+        
         message_doc = {
-            "conversationId": ObjectId(conversation_id), # type: mongoose.ObjectId
-            "createdAt": datetime.utcnow(),              # default: Date.now
-            "type": msg_type,                            # default: 'text'
-            "content": clean_content                     # type: String
+            "order": 1,
+            "conversationId": conver_id,
+            "createdAt": datetime.utcnow(),
+            "type": msg_type,
+            "content": content.strip()
         }
 
-        # 3. Selección dinámica de la colección (tabla)
-        collection_name = self._get_collection_name(user_id)
-        collection = self.db[collection_name]
-
-        # 4. Insertar
-        result = collection.insert_one(message_doc)
+        # 3. Guardamos en la tabla dinámica del usuario
+        # Usamos el remoteId para el nombre de la tabla para que sea fácil de identificar
+        db_id = f"{conver_id}_message"
         
-        print(f"Mensaje guardado en la colección: {collection_name}")
-        return result.inserted_id
-
+        result = self.db[db_id].insert_one(message_doc)
+        
+        return result
+    
+    def public_create_message(self, remote_user_id, remote_conver_id, title, content, msg_type='text'):
+        user = self.get_or_create_user(remote_user_id)
+        user_id = user["_id"]
+        
+        conver = self.get_or_create_conversation( user_id, remote_conver_id, title)
+        conver_id = conver["_id"]
+        
+        
+        self.create_message(conver_id, content, msg_type)
+        return True
+    
 # --- Ejemplo de uso ---
 
 # Tu cadena de conexión (la típica de localhost o Atlas)
