@@ -46,10 +46,13 @@ class MessageManager:
     def get_conver_db_name(self, user_id):
         return f"{user_id}_conversation"
     
+    def get_message_db_name(self, conver_id):
+        return f"{conver_id}_message"
+    
     
     #Pre: db_name tiene que ser el nombre de la base de datos para las conversaciones
     #Post: devuelve la nueva conversacion creada, con el id nuevo creado
-    def create_conversation(self, db_name, remote_conver_id, numConver):
+    def create_conversation(self, db_name, remote_conver_id):
         """
         Crea una nueva conversación vinculada al ID de MongoDB del usuario.
         """
@@ -57,10 +60,8 @@ class MessageManager:
         
         conversation_doc = {        
             CONVER_ID_PROPERTY: remote_conver_id, # ID que viene de fuera (ej. de WhatsApp/Telegram)
-            
-            "createdAt": datetime.utcnow(),
+            "updatedAt": datetime.utcnow(),
             "status": "active",
-            "numConver": numConver
         }
         
         result = self.db[db_name].insert_one(conversation_doc)
@@ -80,38 +81,37 @@ class MessageManager:
         # Upsert: Si no existe, lo crea. Si existe, lo devuelve.
         user = self.db.users.find_one_and_update(
             {"remoteId": clean_remote_id},
-            {"$setOnInsert": {"remoteId": clean_remote_id, "numConver": 0}},
+            {"$setOnInsert": {"remoteId": clean_remote_id}},
             upsert=True,
             return_document=True
         )
         return user
     
-    def create_message(self, conver_id, content, msg_type='text'):
+    
+    
+    def create_message(self,db_name, content, msg_type):
         
         message_doc = {
-            "conversationId": conver_id,
             "createdAt": datetime.utcnow(),
             "type": msg_type,
             "content": content.strip()
         }
-
-        # 3. Guardamos en la tabla dinámica del usuario
-        # Usamos el remoteId para el nombre de la tabla para que sea fácil de identificar
-        db_id = f"{conver_id}_message"
         
-        result = self.db[db_id].insert_one(message_doc)
+        result = self.db[db_name].insert_one(message_doc)
         
         return result
     
     
-    
-    def update_num_conver_user(self, remote_user_id, numConver):
-        
+    def update_conver_values(self, db_name_conver, remote_id):
         # Filtro: ¿A quién queremos actualizar?
-        filter_query = {"remoteId": remote_user_id}
+        filter_query = {"remoteId": remote_id}
         
         # Acción: ¿Qué queremos cambiar? Usa $set para no borrar el resto
-        update_query = {"$set": {"numConver": numConver}}
+        update_query = {"$set": {"updatedAt": datetime.utcnow()}}
         
-        return self.db.users.update_one(filter_query, update_query)
+        return self.db[db_name_conver].update_one(filter_query, update_query)
+    
+    def on_message_append_2_conver(self, db_name_conver, remote_conver_id, exists_conver):
+        if exists_conver:
+            self.update_conver_values( db_name_conver, remote_conver_id)
         

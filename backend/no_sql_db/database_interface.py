@@ -9,18 +9,24 @@ class DBManagerInterface:
         
         user = self.db_manager.get_or_create_user(remote_user_id)
         user_id = user["_id"]
-        numConver = user["numConver"]+1
+        # numConver = user["numConver"]+1
         
         
         db_conver = self.db_manager.get_conver_db_name(user_id)
-        
-        if self.db_manager.exist_conversation(remote_conver_id, db_conver):
+        exists_conver = self.db_manager.exist_conversation(remote_conver_id, db_conver)
+        if exists_conver:
             conver = self.db_manager.get_conversation(remote_conver_id, db_conver)
             conver_id = conver["_id"]
         else:
-            self.db_manager.update_num_conver_user(remote_user_id, numConver)
-            conver = self.db_manager.create_conversation( db_conver, remote_conver_id, numConver)
+            # self.db_manager.update_num_conver_user(remote_user_id, numConver)
+            conver = self.db_manager.create_conversation( db_conver, remote_conver_id)
             conver_id = conver["_id"]
             
-        self.db_manager.create_message(conver_id, content, msg_type)
+        self.public_append_message_2_conver(conver_id, content, msg_type,db_conver, remote_conver_id, exists_conver)
+    
+    def public_append_message_2_conver(self,conver_id, content, msg_type, db_conver,remote_conver_id, exists_conver):
+        db_name_message = self.db_manager.get_message_db_name(conver_id)
+        self.db_manager.create_message(db_name_message, content, msg_type)
         
+        self.db_manager.on_message_append_2_conver(db_conver,remote_conver_id, exists_conver)
+            
