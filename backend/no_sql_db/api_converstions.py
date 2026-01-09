@@ -8,6 +8,13 @@ import uuid
 
 from database_interface import DBManagerInterface  # Del archivo 'database' importa la clase
 
+import debugpy
+
+# Permitir conexiones externas en el puerto 5678
+debugpy.listen(("0.0.0.0", 5690))
+print("Esperando a que el debugger se conecte...")
+
+
 app = FastAPI()
 
 # Configuración de MongoDB
@@ -43,23 +50,14 @@ class MessageCreate(BaseModel):
     remote_conver_id: str
     # title: str
     content: str
+    user_question: str
     msg_type: str
     
 
 class MessageData(BaseModel):
     content: str
     msg_type: str
-    
-@app.post("/messages/send")
-def send_message(data: MessageCreate):
-    manager = DBManagerInterface(MONGO_URL, "mi_chat_app")
-    result = manager.public_create_message(data.remote_user_id, data.remote_conver_id, data.content)
-
-    return {
-        "status": "success", 
-        "message_id": "eeeeeipa",
-        "info": "Usuario verificado y mensaje archivado"
-    }
+    user_question: str
     
 
 # @app.post("/conversations/create")
@@ -88,10 +86,10 @@ def send_message(data: MessageCreate):
 #         conversations.append(data)
 #     return {"conversations": conversations}
 
-@app.post("/{remote_user_id}/conversations/{remote_conver_id}/messages")
+@app.post("/{remote_user_id}/conversations/{remote_conver_id}/message")
 async def add_message(remote_user_id: str, remote_conver_id: str, message_data: MessageData):
     manager = DBManagerInterface(MONGO_URL, "mi_chat_app")
-    result = manager.public_create_message(remote_user_id, remote_conver_id, message_data.content)
+    result = manager.public_create_message(remote_user_id, remote_conver_id, message_data.content, message_data.user_question)
 
     # if result.matched_count == 0:
     #     raise HTTPException(status_code=404, detail="Conversación no encontrada")
@@ -113,4 +111,5 @@ async def add_message(remote_user_id: str, remote_conver_id: str, message_data: 
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8001)
+    # uvicorn.run(app, host="0.0.0.0", port=8001)
+    uvicorn.run("api_conversations:app", host="0.0.0.0", port=8001, reload=False)

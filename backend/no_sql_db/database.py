@@ -89,12 +89,13 @@ class MessageManager:
     
     
     
-    def create_message(self,db_name, content, msg_type):
+    def create_message(self,db_name, content, msg_type, question):
         
         message_doc = {
+            "question":question,
+            "response": content.strip(),
             "createdAt": datetime.utcnow(),
             "type": msg_type,
-            "content": content.strip()
         }
         
         result = self.db[db_name].insert_one(message_doc)

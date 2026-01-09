@@ -89,6 +89,7 @@ services:
     # de tu máquina local (8000) para poder acceder a la API.
     ports:
       - "8001:8001"
+      - "5690:5690"
       
     # 3. Mapeamos el código local al contenedor. 
     # Esto es ÚTIL PARA EL DESARROLLO (hot-reloading): 

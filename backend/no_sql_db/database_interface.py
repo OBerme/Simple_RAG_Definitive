@@ -1,9 +1,11 @@
 from database import MessageManager
+
+
 class DBManagerInterface:
     def __init__(self, connection_string, db_name):
         self.db_manager = MessageManager(connection_string, db_name)
         
-    def public_create_message(self, remote_user_id, remote_conver_id, content, msg_type='text'):
+    def public_create_message(self, remote_user_id, remote_conver_id, content, user_question, msg_type='text'):
         conver = None
         conver_id = None
         
@@ -22,11 +24,11 @@ class DBManagerInterface:
             conver = self.db_manager.create_conversation( db_conver, remote_conver_id)
             conver_id = conver["_id"]
             
-        self.public_append_message_2_conver(conver_id, content, msg_type,db_conver, remote_conver_id, exists_conver)
+        self.public_append_message_2_conver(conver_id, content, msg_type,db_conver, remote_conver_id, exists_conver, user_question)
     
-    def public_append_message_2_conver(self,conver_id, content, msg_type, db_conver,remote_conver_id, exists_conver):
+    def public_append_message_2_conver(self,conver_id, response, msg_type, db_conver,remote_conver_id, exists_conver, question):
         db_name_message = self.db_manager.get_message_db_name(conver_id)
-        self.db_manager.create_message(db_name_message, content, msg_type)
+        self.db_manager.create_message(db_name_message, response, msg_type, question)
         
         self.db_manager.on_message_append_2_conver(db_conver,remote_conver_id, exists_conver)
             
