@@ -1,0 +1,26 @@
+from database import MessageManager
+class DBManagerInterface:
+    def __init__(self, connection_string, db_name):
+        self.db_manager = MessageManager(connection_string, db_name)
+        
+    def public_create_message(self, remote_user_id, remote_conver_id, content, msg_type='text'):
+        conver = None
+        conver_id = None
+        
+        user = self.db_manager.get_or_create_user(remote_user_id)
+        user_id = user["_id"]
+        numConver = user["numConver"]+1
+        
+        
+        db_conver = self.db_manager.get_conver_db_name(user_id)
+        
+        if self.db_manager.exist_conversation(remote_conver_id, db_conver):
+            conver = self.db_manager.get_conversation(remote_conver_id, db_conver)
+            conver_id = conver["_id"]
+        else:
+            self.db_manager.update_num_conver_user(remote_user_id, numConver)
+            conver = self.db_manager.create_conversation( db_conver, remote_conver_id, numConver)
+            conver_id = conver["_id"]
+            
+        self.db_manager.create_message(conver_id, content, msg_type)
+        return True

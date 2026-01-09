@@ -103,34 +103,9 @@ class MessageManager:
         
         return result
     
-    def public_create_message(self, remote_user_id, remote_conver_id, content, msg_type='text'):
-        conver = None
-        conver_id = None
-        
-        user = self.get_or_create_user(remote_user_id)
-        user_id = user["_id"]
-        numConver = user["numConver"]+1
-        
-        
-        db_conver = self.get_conver_db_name(user_id)
-        
-        if self.exist_conversation(remote_conver_id, db_conver):
-            conver = self.get_conversation(remote_conver_id, db_conver)
-            conver_id = conver["_id"]
-        else:
-            self.update_num_conver_user(remote_user_id, numConver)
-            conver = self.create_conversation( db_conver, remote_conver_id, numConver)
-            conver_id = conver["_id"]
-            
-        self.create_message(conver_id, content, msg_type)
-        return True
     
     
     def update_num_conver_user(self, remote_user_id, numConver):
-        """
-        Busca al usuario por su remoteId y devuelve el documento completo
-        (incluyendo el _id generado por MongoDB).
-        """
         
         # Filtro: ¿A quién queremos actualizar?
         filter_query = {"remoteId": remote_user_id}

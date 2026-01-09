@@ -6,7 +6,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from bson import ObjectId
 import uuid
 
-from database import MessageManager  # Del archivo 'database' importa la clase
+from database_interface import DBManagerInterface  # Del archivo 'database' importa la clase
 
 app = FastAPI()
 
@@ -45,9 +45,15 @@ class MessageCreate(BaseModel):
     content: str
     msg_type: str
     
+
+class MessageData(BaseModel):
+    remote_user_id: str
+    content: str
+    msg_type: str
+    
 @app.post("/messages/send")
 def send_message(data: MessageCreate):
-    manager = MessageManager(MONGO_URL, "mi_chat_app")
+    manager = DBManagerInterface(MONGO_URL, "mi_chat_app")
     # El manager se encarga de:
     # 1. Ver si el usuario existe en la tabla 'users', si no, lo crea.
     # 2. Guardar el mensaje en la tabla 'user_ID_messages'.
@@ -87,29 +93,17 @@ def send_message(data: MessageCreate):
 #         conversations.append(data)
 #     return {"conversations": conversations}
 
-# @app.post("/conversations/{conversation_id}/messages")
-# async def add_message(conversation_id: str, message_data: Message):
-#     """Añade un Message a una Conversation [1,N] -> [1,1]"""
-#     try:
-#         obj_id = ObjectId(conversation_id)
-#     except:
-#         raise HTTPException(status_code=400, detail="ID de conversación no válido")
+@app.post("/conversations/{remote_conver_id}/messages")
+async def add_message(conversation_id: str, message_data: MessageData):
+    # Convertimos el modelo Pydantic a diccionario para MongoDB
+    new_message = message_data.dict()
 
-#     # Convertimos el modelo Pydantic a diccionario para MongoDB
-#     new_message = message_data.dict()
+    result = manager.public_create_message(data.remote_user_id, data.remote_conver_id, data.content)
 
-#     result = await conversations_col.update_one(
-#         {"_id": obj_id},
-#         {
-#             "$push": {"messages": new_message},
-#             "$set": {"updated_at": datetime.utcnow()}
-#         }
-#     )
-
-#     if result.matched_count == 0:
-#         raise HTTPException(status_code=404, detail="Conversación no encontrada")
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Conversación no encontrada")
     
-#     return {"message_id": new_message["id"], "status": "Mensaje guardado"}
+    return {"message_id": new_message["id"], "status": "Mensaje guardado"}
 
 # @app.get("/conversations/{conversation_id}/messages")
 # async def get_messages(conversation_id: str):
