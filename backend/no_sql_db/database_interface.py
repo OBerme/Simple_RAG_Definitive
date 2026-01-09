@@ -23,4 +23,4 @@ class DBManagerInterface:
             conver_id = conver["_id"]
             
         self.db_manager.create_message(conver_id, content, msg_type)
-        return True
+        
