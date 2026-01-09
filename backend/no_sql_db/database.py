@@ -105,12 +105,15 @@ class MessageManager:
     
     def update_conver_values(self, db_name_conver, remote_id):
         # Filtro: ¿A quién queremos actualizar?
-        filter_query = {"remoteId": remote_id}
-        
-        # Acción: ¿Qué queremos cambiar? Usa $set para no borrar el resto
+        filter_query = {"remote_id": remote_id}
         update_query = {"$set": {"updatedAt": datetime.utcnow()}}
         
-        return self.db[db_name_conver].update_one(filter_query, update_query)
+        result = self.db[db_name_conver].update_one(filter_query, update_query)
+        
+        # Útil para debuguear: saber si el remote_id existía
+        if result.matched_count == 0:
+            print(f"⚠️ No se encontró conversación con remoteId: {remote_id}")
+        return result
     
     def on_message_append_2_conver(self, db_name_conver, remote_conver_id, exists_conver):
         if exists_conver:
