@@ -3,6 +3,11 @@ from bson import ObjectId
 from datetime import datetime
 
 CONVER_ID_PROPERTY = "remote_id"
+REMOTE_USER_ID = "remoteId"
+
+USERS_DB = "users"
+USER_DB_USER_ID = "_id"
+
 class MessageManager:
     def __init__(self, connection_string, db_name):
         # Conectamos a la base de datos
@@ -10,7 +15,29 @@ class MessageManager:
         self.db = self.client[db_name]
         
         self.db.users.create_index([("remoteId", ASCENDING)], unique=True)
+        
+    def get_user_by_remote_id(self, remote_id: str):
+        """
+        Busca un usuario en la base de datos usando su identificador remoto.
+        """
+        # Buscamos en la colección 'users' el campo 'remote_id' o 'remoteId'
+        # Asegúrate de que el nombre del campo coincida con el de tu base de datos
+        user = self.db[USERS_DB].find_one({REMOTE_USER_ID: remote_id})
+        
+        # if user:
+        # #     # Convertimos el _id de Mongo a string para evitar líos en el JSON
+        #     # user["_id"] = str(user["_id"])
+        #     return user
+        
+        return user
     
+    def exists_user(self, remote_id) :
+        
+        user = self.db.users.find_one({REMOTE_USER_ID: remote_id})
+        
+        # Si 'user' no es None, es que existe
+        return user is not None
+        
     
     def exist_conversation(self, remote_conver_id, db_name):
         conversation = self.db[db_name].find_one({CONVER_ID_PROPERTY: remote_conver_id})
@@ -27,23 +54,13 @@ class MessageManager:
         
         return self.db[db_name].find_one({CONVER_ID_PROPERTY: remote_conver_id})
     
-    # def get_or_create_conversation(self, remote_user_id, remote_conver_id, title, numConver):
-    #     """
-    #     Busca al usuario por su remoteId y devuelve el documento completo
-    #     (incluyendo el _id generado por MongoDB).
-    #     """
-    #     db_id = f"{remote_user_id}_conversation"
-        
-    #     # Upsert: Si no existe, lo crea. Si existe, lo devuelve.
-    #     conver = self.db[db_id].find_one_and_update(
-    #         {"remoteId": remote_conver_id},
-    #         {"$setOnInsert": {"remoteId": remote_conver_id, "title": title, "order": numConver}},
-    #         upsert=True,
-    #         return_document=True
-    #     )
-    #     return conver
+    #Pre: the user should exists in the database
+    #Post: it will return the db_name of the conversations of the user
+    def get_conver_db_name(self, remote_user_id):
+        user = self.get_user_by_remote_id(remote_user_id)
+        return self.get_conver_db_name_user_id(user[USER_DB_USER_ID])
     
-    def get_conver_db_name(self, user_id):
+    def get_conver_db_name_user_id(self, user_id):
         return f"{user_id}_conversation"
     
     def get_message_db_name(self, conver_id):
@@ -70,6 +87,22 @@ class MessageManager:
         conversation_doc["_id"] = result.inserted_id
         return conversation_doc
     
+    
+    def get_conversations(self, db_name, page_limit=20):
+        collection = self.db[db_name]
+    
+        # 2. Buscamos todas, ordenamos por la más reciente y limitamos el resultado
+        # Usamos "updatedAt" para que las que tienen mensajes nuevos salgan arriba
+        cursor = collection.find().sort("updatedAt", -1).limit(page_limit)
+        
+        # 3. Convertimos el cursor a una lista (puedes usar el helper para los IDs)
+        conversations = []
+        for conv in cursor:
+            conv["_id"] = str(conv["_id"]) # Convertimos ObjectId a string para el frontend
+            conversations.append(conv)
+            
+        return conversations
+        
     
     def get_or_create_user(self, remote_id):
         """
