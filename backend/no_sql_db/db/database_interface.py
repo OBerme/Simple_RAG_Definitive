@@ -1,4 +1,4 @@
-from database import MessageManager
+from db.conversation.message.database import MessageManager
 
 
 class DBManagerInterface:

@@ -6,7 +6,15 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from bson import ObjectId
 import uuid
 
-from database_interface import DBManagerInterface  # Del archivo 'database' importa la clase
+# import sys
+# import os
+
+# # Esto detecta la carpeta donde está api_converstions.py y la marca como raíz
+# root_path = os.path.dirname(os.path.abspath(__file__))
+# if root_path not in sys.path:
+#     sys.path.append(root_path)
+
+from db.database_interface import DBManagerInterface  # Del archivo 'database' importa la clase
 
 import debugpy
 
