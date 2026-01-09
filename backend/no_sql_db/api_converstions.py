@@ -41,7 +41,7 @@ def conversation_helper(conv) -> dict:
 class MessageCreate(BaseModel):
     remote_user_id: str
     remote_conver_id: str
-    title: str
+    # title: str
     content: str
     msg_type: str
     
@@ -52,7 +52,7 @@ def send_message(data: MessageCreate):
     # 1. Ver si el usuario existe en la tabla 'users', si no, lo crea.
     # 2. Guardar el mensaje en la tabla 'user_ID_messages'.
     
-    result = manager.public_create_message(data.remote_user_id, data.remote_conver_id, data.title, data.content)
+    result = manager.public_create_message(data.remote_user_id, data.remote_conver_id, data.content)
 
     return {
         "status": "success", 

@@ -2,6 +2,7 @@ from pymongo import MongoClient,ASCENDING
 from bson import ObjectId
 from datetime import datetime
 
+CONVER_ID_PROPERTY = "remote_id"
 class MessageManager:
     def __init__(self, connection_string, db_name):
         # Conectamos a la base de datos
@@ -10,21 +11,64 @@ class MessageManager:
         
         self.db.users.create_index([("remoteId", ASCENDING)], unique=True)
     
-    def get_or_create_conversation(self, remote_user_id, remote_conver_id, title):
-        """
-        Busca al usuario por su remoteId y devuelve el documento completo
-        (incluyendo el _id generado por MongoDB).
-        """
-        db_id = f"{remote_user_id}_conversation"
+    
+    def exist_conversation(self, remote_conver_id, db_name):
+        conversation = self.db[db_name].find_one({CONVER_ID_PROPERTY: remote_conver_id})
         
-        # Upsert: Si no existe, lo crea. Si existe, lo devuelve.
-        conver = self.db[db_id].find_one_and_update(
-            {"remoteId": remote_conver_id},
-            {"$setOnInsert": {"remoteId": remote_conver_id, "title": title}},
-            upsert=True,
-            return_document=True
-        )
-        return conver
+        # Si 'conversation' no es None, es que existe
+        return conversation is not None
+    
+    def get_conversation(self, remote_conver_id, db_name):
+        """
+        Busca una conversación por su ID remoto.
+        Devuelve el documento si existe, o None si no.
+        """
+            
+        
+        return self.db[db_name].find_one({CONVER_ID_PROPERTY: remote_conver_id})
+    
+    # def get_or_create_conversation(self, remote_user_id, remote_conver_id, title, numConver):
+    #     """
+    #     Busca al usuario por su remoteId y devuelve el documento completo
+    #     (incluyendo el _id generado por MongoDB).
+    #     """
+    #     db_id = f"{remote_user_id}_conversation"
+        
+    #     # Upsert: Si no existe, lo crea. Si existe, lo devuelve.
+    #     conver = self.db[db_id].find_one_and_update(
+    #         {"remoteId": remote_conver_id},
+    #         {"$setOnInsert": {"remoteId": remote_conver_id, "title": title, "order": numConver}},
+    #         upsert=True,
+    #         return_document=True
+    #     )
+    #     return conver
+    
+    def get_conver_db_name(self, user_id):
+        return f"{user_id}_conversation"
+    
+    
+    #Pre: db_name tiene que ser el nombre de la base de datos para las conversaciones
+    #Post: devuelve la nueva conversacion creada, con el id nuevo creado
+    def create_conversation(self, db_name, remote_conver_id, numConver):
+        """
+        Crea una nueva conversación vinculada al ID de MongoDB del usuario.
+        """
+        
+        
+        conversation_doc = {        
+            CONVER_ID_PROPERTY: remote_conver_id, # ID que viene de fuera (ej. de WhatsApp/Telegram)
+            
+            "createdAt": datetime.utcnow(),
+            "status": "active",
+            "numConver": numConver
+        }
+        
+        result = self.db[db_name].insert_one(conversation_doc)
+        
+        # Devolvemos el documento recién creado para tener el _id
+        conversation_doc["_id"] = result.inserted_id
+        return conversation_doc
+    
     
     def get_or_create_user(self, remote_id):
         """
@@ -36,7 +80,7 @@ class MessageManager:
         # Upsert: Si no existe, lo crea. Si existe, lo devuelve.
         user = self.db.users.find_one_and_update(
             {"remoteId": clean_remote_id},
-            {"$setOnInsert": {"remoteId": clean_remote_id}},
+            {"$setOnInsert": {"remoteId": clean_remote_id, "numConver": 0}},
             upsert=True,
             return_document=True
         )
@@ -45,7 +89,6 @@ class MessageManager:
     def create_message(self, conver_id, content, msg_type='text'):
         
         message_doc = {
-            "order": 1,
             "conversationId": conver_id,
             "createdAt": datetime.utcnow(),
             "type": msg_type,
@@ -60,28 +103,40 @@ class MessageManager:
         
         return result
     
-    def public_create_message(self, remote_user_id, remote_conver_id, title, content, msg_type='text'):
+    def public_create_message(self, remote_user_id, remote_conver_id, content, msg_type='text'):
+        conver = None
+        conver_id = None
+        
         user = self.get_or_create_user(remote_user_id)
         user_id = user["_id"]
-        
-        conver = self.get_or_create_conversation( user_id, remote_conver_id, title)
-        conver_id = conver["_id"]
+        numConver = user["numConver"]+1
         
         
+        db_conver = self.get_conver_db_name(user_id)
+        
+        if self.exist_conversation(remote_conver_id, db_conver):
+            conver = self.get_conversation(remote_conver_id, db_conver)
+            conver_id = conver["_id"]
+        else:
+            self.update_num_conver_user(remote_user_id, numConver)
+            conver = self.create_conversation( db_conver, remote_conver_id, numConver)
+            conver_id = conver["_id"]
+            
         self.create_message(conver_id, content, msg_type)
         return True
     
-# --- Ejemplo de uso ---
-
-# Tu cadena de conexión (la típica de localhost o Atlas)
-
-# manager = MessageManager(MONGO_URI, "mi_chat_app")
-
-# # Simulamos que el usuario con ID 1 manda un mensaje
-# nuevo_id = manager.create_message(
-#     user_id=1, 
-#     conversation_id="507f1f77bcf86cd799439011", # Un ID de ejemplo válido de Mongo
-#     content="   Hola mundo desde Python   "       # Con espacios para probar el trim
-# )
-
-# print(f"ID del mensaje creado: {nuevo_id}")
+    
+    def update_num_conver_user(self, remote_user_id, numConver):
+        """
+        Busca al usuario por su remoteId y devuelve el documento completo
+        (incluyendo el _id generado por MongoDB).
+        """
+        
+        # Filtro: ¿A quién queremos actualizar?
+        filter_query = {"remoteId": remote_user_id}
+        
+        # Acción: ¿Qué queremos cambiar? Usa $set para no borrar el resto
+        update_query = {"$set": {"numConver": numConver}}
+        
+        return self.db.users.update_one(filter_query, update_query)
+        
