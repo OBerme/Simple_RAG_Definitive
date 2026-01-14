@@ -69,21 +69,21 @@ class MessageData(BaseModel):
 
 
 @app.get("/{remote_user_id}/conversations/{remote_conver_id}/message")
+async def list_messages(remote_user_id, remote_conver_id):
+    """Lista las conversaciones de un usuario específico"""
+    manager = DBManagerInterface()
+    
+    messages = manager.get_conversation_messages_user(remote_user_id, remote_conver_id)
+    return {"messages": messages}
+
+
+@app.get("/{remote_user_id}/conversations/list/")
 async def list_conversations(remote_user_id: str):
     """Lista las conversaciones de un usuario específico"""
     manager = DBManagerInterface()
     # remote_user_id="jorge"
     conver = manager.get_all_conversations_user(remote_user_id)
-    return {"conversations": conver}
-
-
-@app.get("/conversations/list/{remote_user_id}")
-async def list_conversations(remote_user_id: str):
-    """Lista las conversaciones de un usuario específico"""
-    manager = DBManagerInterface()
-    # remote_user_id="jorge"
-    conver = manager.get_all_conversations_user(remote_user_id)
-    return {"conversations": conver}
+    return  conver
 
 @app.post("/{remote_user_id}/conversations/{remote_conver_id}/message")
 async def add_message(remote_user_id: str, remote_conver_id: str, message_data: MessageData):

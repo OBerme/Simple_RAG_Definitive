@@ -30,6 +30,8 @@ class DBConversationController:
             
         return conversations
     
+    #Pre:
+    #Post: it will return the conversation that has the remote_id as the variable "remote_conver_id"
     def get_conversation(self, remote_conver_id, db_name):
         """
         Busca una conversación por su ID remoto.

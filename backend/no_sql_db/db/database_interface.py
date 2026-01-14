@@ -14,7 +14,15 @@ class DBManagerInterface:
         self.db_user_controller = DBUserController(self.db)
         self.db_conversation_controller = DBConversationController(self.db)
         
-    
+    def get_db_conver(self,remote_user_id):
+        user = self.db_user_controller.get_or_create_user(remote_user_id)
+        user_id = user["_id"]
+        # numConver = user["numConver"]+1
+        
+        
+        return self.db_conversation_controller.get_conver_db_name_user_id(user_id)
+        
+        
     def create_message(self, remote_user_id, remote_conver_id, content, user_question, msg_type='text'):
         conver = None
         conver_id = None
@@ -24,7 +32,7 @@ class DBManagerInterface:
         # numConver = user["numConver"]+1
         
         
-        db_conver = self.db_conversation_controller.get_conver_db_name_user_id(user_id)
+        db_conver = self.get_db_conver(remote_user_id)
         exists_conver = self.db_conversation_controller.exist_conversation(remote_conver_id, db_conver)
         if exists_conver:
             conver = self.db_conversation_controller.get_conversation(remote_conver_id, db_conver)
@@ -51,13 +59,17 @@ class DBManagerInterface:
             conver = self.db_conversation_controller.get_conversations(db_conver)
         return conver
     
-    def get_all_messages_conversations_user(self, remote_user_id, remote_conver_id):
-        conver = []
+    def get_conversation_messages_user(self, remote_user_id, remote_conver_id):
+        messages = []
         if self.db_user_controller.exists_user(remote_user_id):
-            get_user_id_callback = lambda remote_user_id: self.db_conversation_controller.get_conver_db_name_user_id(remote_user_id)
-            db_name = self.db_user_controller.get_conver_db_name(remote_user_id, get_user_id_callback)
-            conver = self.db_message_controller.get_conversations(db_name)
-        return conver
+            db_conver = self.get_db_conver(remote_user_id)
+            
+            if self.db_conversation_controller.exist_conversation(remote_conver_id, db_conver):
+                conver = self.db_conversation_controller.get_conversation(remote_conver_id, db_conver)
+                raw_messages_cursor = self.db_message_controller.get_messages_from_conversation_user(conver)
+                messages = self.db_message_controller.transform_messages_2_valid_json_format(raw_messages_cursor)
+                
+        return messages
     
     def on_message_append_2_conver(self, db_name_conver, remote_conver_id, exists_conver):
         if exists_conver:

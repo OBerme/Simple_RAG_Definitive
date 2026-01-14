@@ -3,16 +3,42 @@ class DBMessageController:
     def __init__(self,db):
         self.db = db
         
-    def get_all_conversations_user(self, remote_user_id):
+    #Pre: conver will be the raw conversation object 
+    #Post: it will return the messages cursor/iterator of the conversations
+    def get_messages_from_conversation_user(self, conver, page_limit=20):
+        db_message_name = self.get_message_db_name(conver["_id"])
+        return self.db[db_message_name].find({}).limit(page_limit)
+    
+    def transform_messages_2_valid_json_format(self, raw_messages_iterator):
+        messages = []
+        for message in raw_messages_iterator:
+            message["_id"] = str(message["_id"]) # messageertimos ObjectId a string para el frontend
+            
+            messages.append(message)
+            
+        return messages
+    
+    
+    
+    def get_conversations_user(self, exists_user_callback, remote_user_id):
         conver = []
-        if self.db_manager.exists_user(remote_user_id):
+        if exists_user_callback(remote_user_id):
             db_conver = self.db_manager.get_conver_db_name(remote_user_id)
             conver = self.db_manager.get_conversations(db_conver)
             
             
         return conver
     
-    def get_all_messages_conversations_user(self, remote_user_id, remote_conver_id):
+    
+    def get_all_conversations_user(self, exists_user_callback, remote_user_id):
+        conver = []
+        if exists_user_callback(remote_user_id):
+            db_conver = self.db_manager.get_conver_db_name(remote_user_id)
+            conver = self.db_manager.get_conversations(db_conver)
+            
+        return conver
+    
+    def get_all_messages_conversations_user(self, db_conver, remote_conver_id):
         db_conver = self.db_manager.get_conver_db_name(remote_user_id)
         return self.db_manager.get_conversations(db_conver)
             
