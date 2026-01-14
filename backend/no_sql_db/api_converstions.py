@@ -66,17 +66,28 @@ class MessageData(BaseModel):
     content: str
     msg_type: str
     user_question: str
-    
+
+
+@app.get("/{remote_user_id}/conversations/{remote_conver_id}/message")
+async def list_conversations(remote_user_id: str):
+    """Lista las conversaciones de un usuario específico"""
+    manager = DBManagerInterface()
+    # remote_user_id="jorge"
+    conver = manager.get_all_conversations_user(remote_user_id)
+    return {"conversations": conver}
+
+
 @app.get("/conversations/list/{remote_user_id}")
 async def list_conversations(remote_user_id: str):
     """Lista las conversaciones de un usuario específico"""
-    manager = DBManagerInterface(MONGO_URL, "mi_chat_app")
+    manager = DBManagerInterface()
+    # remote_user_id="jorge"
     conver = manager.get_all_conversations_user(remote_user_id)
     return {"conversations": conver}
 
 @app.post("/{remote_user_id}/conversations/{remote_conver_id}/message")
 async def add_message(remote_user_id: str, remote_conver_id: str, message_data: MessageData):
-    manager = DBManagerInterface(MONGO_URL, "mi_chat_app")
+    manager = DBManagerInterface()
     result = manager.create_message(remote_user_id, remote_conver_id, message_data.content, message_data.user_question)
 
     # if result.matched_count == 0:
