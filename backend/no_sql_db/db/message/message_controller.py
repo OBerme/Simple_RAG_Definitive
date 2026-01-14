@@ -1,3 +1,4 @@
+from datetime import datetime
 class DBMessageController:
     def __init__(self,db):
         self.db = db
@@ -17,3 +18,16 @@ class DBMessageController:
             
     def get_message_db_name(self, conver_id):
         return f"{conver_id}_message"
+    
+    
+    def create_message(self, db_name, content, msg_type, question):
+        message_doc = {
+            "question":question,
+            "response": content.strip(),
+            "createdAt": datetime.utcnow(),
+            "type": msg_type,
+        }
+        
+        result = self.db[db_name].insert_one(message_doc)
+        
+        return result

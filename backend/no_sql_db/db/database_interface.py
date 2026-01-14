@@ -37,10 +37,10 @@ class DBManagerInterface:
         self.append_message_2_conver(conver_id, content, msg_type,db_conver, remote_conver_id, exists_conver, user_question)
     
     def append_message_2_conver(self,conver_id, response, msg_type, db_conver,remote_conver_id, exists_conver, question):
-        db_name_message = self.db_manager.get_message_db_name(conver_id)
-        self.create_message(db_name_message, response, msg_type, question)
+        db_name_message = self.db_message_controller.get_message_db_name(conver_id)
+        self.db_message_controller.create_message(db_name_message, response, msg_type, question)
         
-        self.db_manager.on_message_append_2_conver(db_conver,remote_conver_id, exists_conver)
+        self.on_message_append_2_conver(db_conver,remote_conver_id, exists_conver)
     
     
     def get_all_conversations_user(self, remote_user_id):
@@ -61,4 +61,4 @@ class DBManagerInterface:
     
     def on_message_append_2_conver(self, db_name_conver, remote_conver_id, exists_conver):
         if exists_conver:
-            self.db_message_controller.update_conver_values( db_name_conver, remote_conver_id)
+            self.db_conversation_controller.update_conver_values( db_name_conver, remote_conver_id)
