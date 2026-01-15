@@ -69,7 +69,9 @@ class DBManagerInterface:
     
     #Public method
     #Pre
-    #Post
+    #Post it will return all the messages from a conversation. It will change the data 
+    # of each message.
+    # If the user doesn't exists or the  conversation doesn't exists it will return a empty list of messages 
     def get_conversation_messages_user(self, remote_user_id, remote_conver_id):
         messages = []
         if self.db_user_controller.exists_user(remote_user_id):

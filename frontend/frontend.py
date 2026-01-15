@@ -78,7 +78,10 @@ def save_message_to_db(user_id, user_question, content, title):
     except: pass
     
 def get_user_message(raw_message):
-    return {"role": "user", "content": }
+    return {"role": "user", "content": raw_message["user_question"] }
+    
+def get_system_user_response_message(raw_message):
+    return {"role": "assistant", "content": raw_message["response"] }
 
 def load_messages_from_db(conversation_id):
     try:
@@ -86,9 +89,12 @@ def load_messages_from_db(conversation_id):
         if response.status_code == 200:
             messages = []
             raw_messages = response.json()["messages"]
-            for next_message in messages:
-                messages.append()
-            return [{"role": m["role"], "content": m["content"]} for m in ]
+            for next_raw_message in raw_messages:
+                messages.append(get_user_message(next_raw_message))
+                messages.append(get_system_user_response_message(next_raw_message))
+                
+            # return [{"role": m["role"], "content": m["content"]} for m in ]
+            return messages
     except: return []
     return []
 
@@ -129,7 +135,7 @@ if "title" in st.session_state and st.session_state.title is not None:
 
 # Mostrar mensajes existentes
 for message in st.session_state.messages:
-    with st.chat_message(message["message_content"]):
+    with st.chat_message(message["role"]):
         st.markdown(message["content"])
         
 # Input del usuario
