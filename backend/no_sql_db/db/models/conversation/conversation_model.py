@@ -11,7 +11,7 @@ class DBConversationModelTools:
         # },
         data_format = {
             "id": raw_data["remote_id"],
-            "remoteId": raw_data["remote_id"]
+            "title": raw_data["remote_id"]
         }
         return data_format
     

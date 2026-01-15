@@ -84,7 +84,7 @@ async def list_conversations(remote_user_id: str):
     manager = DBManagerInterface()
     # remote_user_id="jorge"
     conver = manager.get_all_conversations_user(remote_user_id)
-    return  conver
+    return  {"conversations" : conver}
 
 @app.post("/{remote_user_id}/conversations/message")
 async def add_message(remote_user_id: str,  message_data: MessageData):
