@@ -66,6 +66,7 @@ class MessageData(BaseModel):
     content: str
     msg_type: str
     user_question: str
+    conver_title: str
 
 
 @app.get("/{remote_user_id}/conversations/{remote_conver_id}/message")
@@ -74,7 +75,7 @@ async def list_messages(remote_user_id, remote_conver_id):
     manager = DBManagerInterface()
     
     messages = manager.get_conversation_messages_user(remote_user_id, remote_conver_id)
-    return {"messages": messages}
+    return messages
 
 
 @app.get("/{remote_user_id}/conversations/list/")
@@ -85,15 +86,15 @@ async def list_conversations(remote_user_id: str):
     conver = manager.get_all_conversations_user(remote_user_id)
     return  conver
 
-@app.post("/{remote_user_id}/conversations/{remote_conver_id}/message")
-async def add_message(remote_user_id: str, remote_conver_id: str, message_data: MessageData):
+@app.post("/{remote_user_id}/conversations/message")
+async def add_message(remote_user_id: str,  message_data: MessageData):
     manager = DBManagerInterface()
-    result = manager.create_message(remote_user_id, remote_conver_id, message_data.content, message_data.user_question)
+    result = manager.create_message(remote_user_id, message_data.conver_title, message_data.content, message_data.user_question)
 
     # if result.matched_count == 0:
     #     raise HTTPException(status_code=404, detail="Conversación no encontrada")
     
-    return {"status": "Mensaje guardado"}
+    return {"status": "ok"}
 
 # @app.get("/conversations/{conversation_id}/messages")
 # async def get_messages(conversation_id: str):

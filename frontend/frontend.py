@@ -24,19 +24,25 @@ def create_new_conversation(first_query, title):
     try:
         # Usamos los primeros 20 caracteres del prompt como título para que sea descriptivo
         # title = f"{first_query[:20]}..." if len(first_query) > 20 else first_query
+        user_id = "oscar"
         response = requests.post(
-            f"{CONVERSATIONS_API_URL}/conversations/create",
-            json={"title": title, "user_id": "default_user"}
+            f"{CONVERSATIONS_API_URL}/{user_id}conversations/list",
+            json={
+                "content": "<prueba3 content>",
+                "user_question": "como puedo ser el mejor?",
+                "msg_type": "text",
+                "conver_title": "prueba3 esto es una prueba"
+            }
         )
         if response.status_code == 200:
-            return response.json()["conversation_id"]
+            return response.json()
     except Exception as e:
         st.error("Error al registrar la nueva conversación en la base de datos.", e)
     return None
 
 def get_conversations():
     try:
-        response = requests.get(f"{CONVERSATIONS_API_URL}/conversations/list?user_id=default_user")
+        response = requests.get(f"{CONVERSATIONS_API_URL}/default_user/conversations/list")
         return response.json()["conversations"] if response.status_code == 200 else []
     except:
         return []
