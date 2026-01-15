@@ -1,4 +1,5 @@
 from db.message.message_controller import DBMessageController
+from db.models.message.message_model import DBMessageModelTools
 
 from db.conversation.conver_controller import DBConversationController
 from db.models.conversation.conversation_model import DBConversationModelTools
@@ -65,6 +66,10 @@ class DBManagerInterface:
             conver = DBConversationModelTools.convert_conversations_from_raw_data(raw_conver)
         return conver
     
+    
+    #Public method
+    #Pre
+    #Post
     def get_conversation_messages_user(self, remote_user_id, remote_conver_id):
         messages = []
         if self.db_user_controller.exists_user(remote_user_id):
@@ -73,7 +78,9 @@ class DBManagerInterface:
             if self.db_conversation_controller.exist_conversation(remote_conver_id, db_conver):
                 conver = self.db_conversation_controller.get_conversation(remote_conver_id, db_conver)
                 raw_messages_cursor = self.db_message_controller.get_messages_from_conversation_user(conver)
-                messages = self.db_message_controller.transform_messages_2_valid_json_format(raw_messages_cursor)
+                
+                raw_messages = self.db_message_controller.transform_messages_2_valid_json_format(raw_messages_cursor)
+                messages = DBMessageModelTools.convert_messages_from_raw_data(raw_messages)
                 
         return messages
     

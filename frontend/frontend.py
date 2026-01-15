@@ -76,12 +76,19 @@ def save_message_to_db(user_id, user_question, content, title):
             json={"role": role, "content": content}
         )
     except: pass
+    
+def get_user_message(raw_message):
+    return {"role": "user", "content": }
 
 def load_messages_from_db(conversation_id):
     try:
         response = requests.get(f"{CONVERSATIONS_API_URL}/conversations/{conversation_id}/messages")
         if response.status_code == 200:
-            return [{"role": m["role"], "content": m["content"]} for m in response.json()["messages"]]
+            messages = []
+            raw_messages = response.json()["messages"]
+            for next_message in messages:
+                messages.append()
+            return [{"role": m["role"], "content": m["content"]} for m in ]
     except: return []
     return []
 
@@ -164,10 +171,9 @@ if prompt := st.chat_input("¿En qué puedo ayudarte?"):
                 # --- GESTIÓN DE BASE DE DATOS ---
                 if st.session_state.current_conversation_id is None:
                     # Si es nuevo, creamos la conversación con el título de la IA
-                    new_id = create_new_conversation(prompt, title)
-                    if new_id:
-                        st.session_state.current_conversation_id = new_id
-                        st.session_state.title = title
+                    
+                    st.session_state.current_conversation_id = title
+                    st.session_state.title = title
                         
                 
                 # Guardar en memoria y DB

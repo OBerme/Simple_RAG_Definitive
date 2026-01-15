@@ -69,13 +69,25 @@ class MessageData(BaseModel):
     conver_title: str
 
 
+
+#Pre:
+#Post: it will return a json message with this format:
+# {
+#     "messages" : [
+#       {
+#         "user_question": str,
+#         "response": str
+#       }
+#    ]
+# }
+# The messages will be sorted by the date in ascending way
 @app.get("/{remote_user_id}/conversations/{remote_conver_id}/message")
 async def list_messages(remote_user_id, remote_conver_id):
     """Lista las conversaciones de un usuario específico"""
     manager = DBManagerInterface()
     
     messages = manager.get_conversation_messages_user(remote_user_id, remote_conver_id)
-    return messages
+    return {"messages":messages}
 
 
 @app.get("/{remote_user_id}/conversations/list/")
