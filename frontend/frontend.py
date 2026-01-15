@@ -10,12 +10,12 @@ DEBUG_MODE_RESPONSE = False
 # --- Configuración de URLs ---
 # URL de tu API original (la que procesa el prompt)
 # API_URL = "http://api-chatgpt:8000"
-API_URL = "http://172.17.0.1:8000"
+API_URL = "http://172.17.0.1:8800"
 API_POINT_ENTRY_URL = f"{API_URL}/getResponseWithQuery"
 
 # URL de la nueva API para guardar conversaciones en MongoDB
 # Asumimos que correrá en el puerto 8001 localmente
-CONVERSATIONS_API_URL = "http://db-backend:8001"
+CONVERSATIONS_API_URL = "http://db-backend-test:8801"
 
 
 def create_new_conversation(first_query, title):

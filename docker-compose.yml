@@ -1,7 +1,7 @@
 services:
 
   # Nombre de tu servicio (ej. 'mi-api-python')
-  api-chatgpt:
+  api-chatgpt-test: 
     # 1. Indicamos a Docker Compose que debe construir la imagen 
     # usando el Dockerfile en el directorio actual.
     build: 
@@ -12,7 +12,7 @@ services:
     # 2. Mapeamos el puerto interno del contenedor (8000) al puerto 
     # de tu máquina local (8000) para poder acceder a la backend.
     ports:
-      - "8000:8000"
+      - "8800:8000"
       
     # 3. Mapeamos el código local al contenedor. 
     # Esto es ÚTIL PARA EL DESARROLLO (hot-reloading): 
@@ -22,8 +22,8 @@ services:
       - ./backend:/api-chatgpt
 
     env_file:
-      # - ./backend/.env
-      - /home/oscarestud/.env
+      - ./backend/.env
+      # - /home/oscarestudios/.env
       
 
     networks:
@@ -32,7 +32,7 @@ services:
     # 5. Comando para reiniciar si falla (opcional)
     restart: always
 
-  streamlit-frontend:
+  streamlit-frontend-test:
     # 1. Indicamos a Docker Compose que debe construir la imagen 
     # usando el Dockerfile en el directorio actual.
     build: 
@@ -42,7 +42,7 @@ services:
     # 2. Mapeamos el puerto interno del contenedor (8000) al puerto 
     # de tu máquina local (8000) para poder acceder a la API.
     ports:
-      - "8501:8501"
+      - "8581:8501"
       
     # 3. Mapeamos el código local al contenedor. 
     # Esto es ÚTIL PARA EL DESARROLLO (hot-reloading): 
@@ -56,7 +56,7 @@ services:
     networks:
       - scraper-net
   
-  db-backend:
+  db-backend-test:
     # 1. Indicamos a Docker Compose que debe construir la imagen 
     # usando el Dockerfile en el directorio actual.
     build: 
@@ -66,7 +66,7 @@ services:
     # 2. Mapeamos el puerto interno del contenedor (8000) al puerto 
     # de tu máquina local (8000) para poder acceder a la API.
     ports:
-      - "8001:8001"
+      - "8801:8001"
       
     # 3. Mapeamos el código local al contenedor. 
     # Esto es ÚTIL PARA EL DESARROLLO (hot-reloading): 
