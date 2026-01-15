@@ -19,28 +19,6 @@ API_POINT_ENTRY_URL = f"{API_URL}/getResponseWithQuery"
 CONVERSATIONS_API_URL = "http://mongo-db-backend:8001"
 
 
-def create_new_conversation(first_query, title):
-    """Crea la conversación en DB usando el primer mensaje como referencia para el título."""
-    try:
-        # Usamos los primeros 20 caracteres del prompt como título para que sea descriptivo
-        # title = f"{first_query[:20]}..." if len(first_query) > 20 else first_query
-        user_id = "pruebaUser2"
-        response = requests.post(
-            # f"{CONVERSATIONS_API_URL}/{user_id}conversations/list",
-            f"{CONVERSATIONS_API_URL}/default_user/conversations/message",
-            json={
-                "content": "<prueba3 content>",
-                "user_question": "como puedo ser el mejor?",
-                "msg_type": "text",
-                "conver_title": "prueba3 esto es una prueba"
-            }
-        )
-        if response.status_code == 200:
-            return response.json()
-    except Exception as e:
-        st.error("Error al registrar la nueva conversación en la base de datos.", e)
-    return None
-
 def get_conversations():
     try:
         response = requests.get(f"{CONVERSATIONS_API_URL}/default_user/conversations/list")
@@ -83,20 +61,20 @@ def get_user_message(raw_message):
 def get_system_user_response_message(raw_message):
     return {"role": "assistant", "content": raw_message["response"] }
 
-def load_messages_from_db(conversation_id):
+def load_messages_from_db(conversation_id, user_id):
+    messages = []
     try:
-        response = requests.get(f"{CONVERSATIONS_API_URL}/conversations/{conversation_id}/messages")
+        response = requests.get(f"{CONVERSATIONS_API_URL}/{user_id}/conversations/{conversation_id}/message")
+        
         if response.status_code == 200:
-            messages = []
             raw_messages = response.json()["messages"]
             for next_raw_message in raw_messages:
                 messages.append(get_user_message(next_raw_message))
                 messages.append(get_system_user_response_message(next_raw_message))
-                
-            # return [{"role": m["role"], "content": m["content"]} for m in ]
-            return messages
-    except: return []
-    return []
+            messages.append({"role": "user",  "content": query})
+        # messages = [{"role": "user",  "content": query}]
+    except: return messages
+    return messages
 
 
 # --- Gestión del Estado de la Sesión ---
@@ -127,7 +105,7 @@ with st.sidebar:
         if st.button(f"💬 {chat['title']}", key=chat["id"], use_container_width=True):
             st.session_state.current_conversation_id = chat["id"]
             st.session_state.title = chat['title']
-            st.session_state.messages = load_messages_from_db(chat["id"])
+            st.session_state.messages = load_messages_from_db(chat["id"], "default_user")
             st.rerun()
 
 if "title" in st.session_state and st.session_state.title is not None:
@@ -183,6 +161,7 @@ if prompt := st.chat_input("¿En qué puedo ayudarte?"):
                         
                 
                 # Guardar en memoria y DB
+                
                 
                 save_message_to_db("default_user", prompt, full_answer, title)
                 
