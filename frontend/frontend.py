@@ -24,9 +24,10 @@ def create_new_conversation(first_query, title):
     try:
         # Usamos los primeros 20 caracteres del prompt como título para que sea descriptivo
         # title = f"{first_query[:20]}..." if len(first_query) > 20 else first_query
-        user_id = "oscar"
+        user_id = "pruebaUser2"
         response = requests.post(
-            f"{CONVERSATIONS_API_URL}/{user_id}conversations/list",
+            # f"{CONVERSATIONS_API_URL}/{user_id}conversations/list",
+            f"{CONVERSATIONS_API_URL}/default_user/conversations/message",
             json={
                 "content": "<prueba3 content>",
                 "user_question": "como puedo ser el mejor?",
