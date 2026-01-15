@@ -48,7 +48,27 @@ def get_conversations():
     except:
         return []
     
-def save_message_to_db(conversation_id, role, content):
+def save_message_to_db(user_id, user_question, content, title):
+    """Crea la conversación en DB usando el primer mensaje como referencia para el título."""
+    try:
+        # Usamos los primeros 20 caracteres del prompt como título para que sea descriptivo
+        # title = f"{first_query[:20]}..." if len(first_query) > 20 else first_query
+        
+        response = requests.post(
+            # f"{CONVERSATIONS_API_URL}/{user_id}conversations/list",
+            f"{CONVERSATIONS_API_URL}/{user_id}/conversations/message",
+            json={
+                "content": content,
+                "user_question": user_question,
+                "msg_type": "text",
+                "conver_title": title
+            }
+        )
+        if response.status_code == 200:
+            return response.json()
+    except Exception as e:
+        st.error("Error al registrar la nueva conversación en la base de datos.", e)
+    return None
     if not conversation_id: return
     try:
         requests.post(
@@ -123,9 +143,6 @@ if prompt := st.chat_input("¿En qué puedo ayudarte?"):
             
             data = (response.json())['response']
             if 'error' not in data :
-                
-                
-                    
                 answer = data['answer'] # Aprovechamos para limpiar los \n
                 title = data['chat_title']
                 links = data['links']
@@ -154,8 +171,10 @@ if prompt := st.chat_input("¿En qué puedo ayudarte?"):
                         
                 
                 # Guardar en memoria y DB
-                save_message_to_db(st.session_state.current_conversation_id, "user", prompt)
-                save_message_to_db(st.session_state.current_conversation_id, "assistant", full_answer)
+                
+                save_message_to_db("default_user", prompt, full_answer, title)
+                # save_message_to_db(st.session_state.current_conversation_id, "user", prompt)
+                # save_message_to_db(st.session_state.current_conversation_id, "assistant", full_answer)
                 st.session_state.messages.append({"role": "assistant", "content": full_answer})
                 
                 # Forzamos rerun para que el título de la página se actualice arriba
