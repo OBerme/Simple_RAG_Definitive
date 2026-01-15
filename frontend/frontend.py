@@ -122,7 +122,7 @@ if "title" in st.session_state and st.session_state.title is not None:
 
 # Mostrar mensajes existentes
 for message in st.session_state.messages:
-    with st.chat_message(message["role"]):
+    with st.chat_message(message["message_content"]):
         st.markdown(message["content"])
         
 # Input del usuario
@@ -173,8 +173,7 @@ if prompt := st.chat_input("¿En qué puedo ayudarte?"):
                 # Guardar en memoria y DB
                 
                 save_message_to_db("default_user", prompt, full_answer, title)
-                # save_message_to_db(st.session_state.current_conversation_id, "user", prompt)
-                # save_message_to_db(st.session_state.current_conversation_id, "assistant", full_answer)
+                
                 st.session_state.messages.append({"role": "assistant", "content": full_answer})
                 
                 # Forzamos rerun para que el título de la página se actualice arriba

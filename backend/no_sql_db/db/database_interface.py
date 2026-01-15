@@ -1,5 +1,8 @@
 from db.message.message_controller import DBMessageController
+
 from db.conversation.conver_controller import DBConversationController
+from db.models.conversation.conversation_model import DBConversationModelTools
+
 from db.user.user_controller import DBUserController
 from db.db_manager_connector import DBManagerConnector
 
@@ -50,13 +53,16 @@ class DBManagerInterface:
         
         self.on_message_append_2_conver(db_conver,remote_conver_id, exists_conver)
     
-    
+    #Public method
+    #Pre
+    #Post
     def get_all_conversations_user(self, remote_user_id):
         conver = []
         if self.db_user_controller.exists_user(remote_user_id):
             get_user_id_callback = lambda remote_user_id: self.db_conversation_controller.get_conver_db_name_user_id(remote_user_id)
             db_conver = self.db_user_controller.get_conver_db_name(remote_user_id, get_user_id_callback)
-            conver = self.db_conversation_controller.get_conversations(db_conver)
+            raw_conver = self.db_conversation_controller.get_conversations(db_conver)
+            conver = DBConversationModelTools.convert_conversations_from_raw_data(raw_conver)
         return conver
     
     def get_conversation_messages_user(self, remote_user_id, remote_conver_id):
