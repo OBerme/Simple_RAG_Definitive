@@ -2,8 +2,8 @@ from fastapi import FastAPI
 
 from fileManager import FileManager
 # from GoogleGemini.googleGeminiFilesUploaderFinal import getResponseUsingFiles, evaluar_documentos, obtener_contenidos_y_combinar
-# from OpenAIChatGPT.APIInterfaceCallable import getResponseUsingFiles, evaluar_documentos, obtener_contenidos_y_combinar
-from OpenAIChatGPT.APIInterfaceCallableMockApp import getResponseUsingFiles, evaluar_documentos, obtener_contenidos_y_combinar
+from OpenAIChatGPT.APIInterfaceCallable import getResponseUsingFiles, evaluar_documentos, obtener_contenidos_y_combinar
+# from OpenAIChatGPT.APIInterfaceCallableMockApp import getResponseUsingFiles, evaluar_documentos, obtener_contenidos_y_combinar
 # # from OpenAIChatGPT.APIInterfaceCallableFilesVersion import getResponseUsingFiles
 
 from OpenAIChatGPT.parser import get_json_model_response, get_list_links, get_list_response
@@ -69,7 +69,6 @@ async def getResponseWithQuery(query):
     return {"response":json}
     
 
-#@app.get("/getLinksFromQuery")
 async def getLinksFromQuery(query):
     await get_links_to_folder(query, output_file)
     return {"status": "Done"}
@@ -81,13 +80,10 @@ async def getListLinksFile():
         urls = json.load(file) # conseguimos solo los 5 links mas relevantes
     return urls
 
-#@app.get("/getFilesFromUrlsFile")
 async def getFilesFromUrlsFile(urls):
     await scarpeMarkdownBasicInfo(urls,folder_to_save)
     return {"status": "Done"}
 
-
-#@app.get("/uploadFiles2API")
 async def uploadFiles2API(query, links):
     instruccion_sistema = """
             Eres un analista de documentos experimentado.
@@ -114,25 +110,30 @@ async def uploadFiles2API(query, links):
 
             ## FORMATO DE LA RESPUESTA
             Quiero que como mínimo la respuesta sea de 512 palabras y como máximo sea de 1024 palabras.
+            Quiero que solo me envies un resumen, con una parte de links y una para el resumen.
 
             ### RESUMEN DE LA RESPUESTA
             Quiero que al final hagas un resumen entre 1 y 3 palabras.
-            Separame el resumen, entre 1 y 3 palabras del texto principal con el siguiente patrón :"---------------". TIENEN QUE SER 15 - EN TOTAL
+            Separame el resumen, entre 1 y 3 palabras del texto principal con el siguiente patrón :"---------------". TIENEN QUE SER 15 "-" EN TOTAL
 
 
             ### LINKS DE CADA DOCUMENTO
             Y quiero que me incluyas los links de los documentos que se ajusten mejor y que has utilizado para responder al usuario.
-            Y tiene que seguir el siguiente patrón para separar un :"@@@@@@@@@@@@@@@", TIENEN QUE SER 15 @ EN TOTAL
+            Y tiene que seguir el siguiente patrón para separar un :"@@@@@@@@@@@@@@@", TIENEN QUE SER 15 "@" EN TOTAL
             TODOS LOS LINKS TIENEN QUE ESTAR SEPARADOS MEDIANTE UNA COMA, SIEMPRE. Por ejemplo: link1, link2, link3
             
+            ## FORMATO FINAL
             La respuesta final tiene que ser muy parecida a este ejemplo:
             "texto principal
             ---------------
             resumen en 1-3 palabras
             @@@@@@@@@@@@@@@
-            link 1, link 2, link 3"
+            link 1, link 2, link 3", ...
+            
+            ## Consejos finales
             IMPORTANTE: SIGUE SIEMPRE ÉSTA ESTRUCTURA Y NO HAGAS COSAS DIFERENTES. Ni metas una línea que ponga Resumen: ... ni nada por el estilo,
             SIGUE ESA ESTRUCTURA SIEMPRE.
+            No hace falta que me incluyas 15 veces un mismo link de una página en concreto, simplemente con ponerlo una vez es suficiente.
         """
 
     list_files = FileManager.get_matrix_documents(folder_to_save)

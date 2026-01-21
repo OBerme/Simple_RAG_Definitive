@@ -190,8 +190,8 @@ if prompt := st.chat_input("¿En qué puedo ayudarte?"):
                 message_placeholder.error(f"Error: {e}")
 # else:
 #     if "title" not in st.session_state or st.session_state.title is None:
-st.title("WEB EN MANTENIMIENTO!!!!!")
-st.write("Los resultados de la web están siendo testeados. Si quiere probar la versión definitiva escriba a Óscar Bermejo Domínguez https://teams.microsoft.com/l/chat/48:notes/conversations?context=%7B%22contextType%22%3A%22chat%22%7D")
+st.title("Nuevo chat")
+# st.write("Los resultados de la web están siendo testeados. Si quiere probar la versión definitiva escriba a Óscar Bermejo Domínguez https://teams.microsoft.com/l/chat/48:notes/conversations?context=%7B%22contextType%22%3A%22chat%22%7D")
 
 
     

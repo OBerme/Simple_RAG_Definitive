@@ -1,5 +1,5 @@
 from datetime import datetime
-CONVER_ID_PROPERTY = "remote_id"
+CONVER_ID_PROPERTY = "remoteId"
 
 class DBConversationController:
     
@@ -49,8 +49,7 @@ class DBConversationController:
         
         conversation_doc = {        
             CONVER_ID_PROPERTY: remote_conver_id, # ID que viene de fuera (ej. de WhatsApp/Telegram)
-            "updatedAt": datetime.now(),
-            "status": "active",
+            "updatedAt": datetime.now()
         }
         
         result = self.db[db_name].insert_one(conversation_doc)

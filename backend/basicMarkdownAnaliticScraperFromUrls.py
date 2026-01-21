@@ -155,22 +155,19 @@ median_final_min = median_final - desves_final
 median_final_max = median_final + desves_final
 
 
-
-
 def getIndexOfInit(array_content):
+    index = 0
     keyWord = "ACTUALIZADO"
     content = str(array_content[median_init_min:median_init_max])
     try:
         index = find_end_index_of_word(content, keyWord) + median_init_min
-        return index + 20 
+        
     except:
         # print("Contenido: ", content)
-        print("Error al conseguir el index inicial")
-        return 0
-    
-    return finalIndex
+        if DEBUG_MODE_INDEX: print("Error al conseguir el index inicial")
+        index = find_end_index_of_word(str(array_content), keyWord)
+    return index + 20
 
-#To be done with R studio
 def getIndexOfFinal(array_content):
     keyWord = "LikeDislike"
     array_content_length = len(array_content)
@@ -182,14 +179,14 @@ def getIndexOfFinal(array_content):
             return finalIndex
         except:
             # print("Contenido: ", content)
-            print("Error al conseguir el index final")
-            print("Probando una solucion definitiva")
-            index = find_end_index_of_word(str(array_content), keyWord) 
+            if DEBUG_MODE_INDEX: print("Error al conseguir el index final")
+            if DEBUG_MODE_INDEX: print("Probando una solucion definitiva")
+            index = find_end_index_of_word(str(array_content), keyWord)
             finalIndex = array_content_length - index + extraWords
             return finalIndex
     else:
-        print("Probando una solucion definitiva")
-        index = find_end_index_of_word(str(array_content), keyWord) 
+        if DEBUG_MODE_INDEX: print("Probando una solucion definitiva")
+        index = find_end_index_of_word(str(array_content), keyWord)
         finalIndex = array_content_length - index + extraWords
         return finalIndex
     

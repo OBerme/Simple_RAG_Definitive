@@ -26,7 +26,10 @@ def obtener_contenidos_y_combinar(lista_archivos_contenidos_matrix, links):
     # max_list_matrix_files = 
     contenido_total = ""
     i = 0
-    for next_contenido_fichero in lista_archivos_contenidos_matrix:
+    longitud_documentos = lista_archivos_contenidos_matrix.length
+    for i in range(longitud_documentos):
+        
+        next_contenido_fichero = lista_archivos_contenidos_matrix[i]
         nombre_archivo = next_contenido_fichero[0]
         try:
             # Encapsulamos cada documento para que el modelo sepa dónde empieza y termina
@@ -35,7 +38,7 @@ def obtener_contenidos_y_combinar(lista_archivos_contenidos_matrix, links):
             contenido_total += f"--- FIN DOCUMENTO: {nombre_archivo} ---\n\n"
             contenido_total += f"--- LINK: {links[i]} ---\n\n"
             
-            i+=1
+            
         except Exception:
             # En este contexto, si el contenido ya está en la matriz, esto rara vez se usa
             print(f"Advertencia: Error al procesar el contenido de: {nombre_archivo}")
