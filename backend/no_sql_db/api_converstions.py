@@ -6,6 +6,23 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from bson import ObjectId
 import uuid
 
+# import sys
+# import os
+
+# # Esto detecta la carpeta donde está api_converstions.py y la marca como raíz
+# root_path = os.path.dirname(os.path.abspath(__file__))
+# if root_path not in sys.path:
+#     sys.path.append(root_path)
+
+from db.database_interface import DBManagerInterface  # Del archivo 'database' importa la clase
+
+import debugpy
+
+# Permitir conexiones externas en el puerto 5678
+debugpy.listen(("0.0.0.0", 5690))
+print("Esperando a que el debugger se conecte...")
+
+
 app = FastAPI()
 
 # Configuración de MongoDB
@@ -16,13 +33,6 @@ db = client["chatbot_db"]
 conversations_col = db["conversations"]
 
 # --- MODELOS DE DATOS (Basados en tu esquema) ---
-
-class Message(BaseModel):
-    # Generamos un ID único para cada mensaje como pide tu esquema
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    role: str
-    content: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
 
 class ConversationCreate(BaseModel):
     title: str
@@ -42,69 +52,76 @@ def conversation_helper(conv) -> dict:
 
 # --- ENDPOINTS ---
 
-@app.post("/conversations/create")
-async def create_conversation(conversation: ConversationCreate):
-    """Crea una Conversation vinculada a un User [1,N] -> [1,1]"""
-    new_conv = {
-        "title": conversation.title,
-        "user_id": conversation.user_id,
-        "created_at": datetime.utcnow(),
-        "updated_at": datetime.utcnow(),
-        "messages": []
-    }
-    
-    result = await conversations_col.insert_one(new_conv)
-    return {"conversation_id": str(result.inserted_id), "message": "Conversación creada exitosamente"}
 
-@app.get("/conversations/list/{user_id}")
-async def list_conversations(user_id: str):
+class MessageCreate(BaseModel):
+    remote_user_id: str
+    remote_conver_id: str
+    # title: str
+    content: str
+    user_question: str
+    msg_type: str
+    
+
+class MessageData(BaseModel):
+    content: str
+    msg_type: str
+    user_question: str
+    conver_title: str
+
+
+
+#Pre:
+#Post: it will return a json message with this format:
+# {
+#     "messages" : [
+#       {
+#         "user_question": str,
+#         "response": str
+#       }
+#    ]
+# }
+# The messages will be sorted by the date in ascending way
+@app.get("/{remote_user_id}/conversations/{remote_conver_id}/message")
+async def list_messages(remote_user_id, remote_conver_id):
     """Lista las conversaciones de un usuario específico"""
-    cursor = conversations_col.find({"user_id": user_id}).sort("updated_at", -1)
-    conversations = []
-    async for conv in cursor:
-        data = conversation_helper(conv)
-        data["message_count"] = len(data["messages"])
-        del data["messages"]
-        conversations.append(data)
-    return {"conversations": conversations}
-
-@app.post("/conversations/{conversation_id}/messages")
-async def add_message(conversation_id: str, message_data: Message):
-    """Añade un Message a una Conversation [1,N] -> [1,1]"""
-    try:
-        obj_id = ObjectId(conversation_id)
-    except:
-        raise HTTPException(status_code=400, detail="ID de conversación no válido")
-
-    # Convertimos el modelo Pydantic a diccionario para MongoDB
-    new_message = message_data.dict()
-
-    result = await conversations_col.update_one(
-        {"_id": obj_id},
-        {
-            "$push": {"messages": new_message},
-            "$set": {"updated_at": datetime.utcnow()}
-        }
-    )
-
-    if result.matched_count == 0:
-        raise HTTPException(status_code=404, detail="Conversación no encontrada")
+    manager = DBManagerInterface()
     
-    return {"message_id": new_message["id"], "status": "Mensaje guardado"}
+    messages = manager.get_conversation_messages_user(remote_user_id, remote_conver_id)
+    return {"messages":messages}
 
-@app.get("/conversations/{conversation_id}/messages")
-async def get_messages(conversation_id: str):
-    """Obtiene todos los mensajes de una conversación"""
-    try:
-        conv = await conversations_col.find_one({"_id": ObjectId(conversation_id)})
-    except:
-        raise HTTPException(status_code=400, detail="ID no válido")
 
-    if not conv:
-        raise HTTPException(status_code=404, detail="Conversación no encontrada")
+@app.get("/{remote_user_id}/conversations/list/")
+async def list_conversations(remote_user_id: str):
+    """Lista las conversaciones de un usuario específico"""
+    manager = DBManagerInterface()
+    # remote_user_id="jorge"
+    conver = manager.get_all_conversations_user(remote_user_id)
+    return  {"conversations" : conver}
+
+@app.post("/{remote_user_id}/conversations/message")
+async def add_message(remote_user_id: str,  message_data: MessageData):
+    manager = DBManagerInterface()
+    result = manager.create_message(remote_user_id, message_data.conver_title, message_data.content, message_data.user_question)
+
+    # if result.matched_count == 0:
+    #     raise HTTPException(status_code=404, detail="Conversación no encontrada")
     
-    return {"messages": conv.get("messages", [])}
+    return {"status": "ok"}
+
+# @app.get("/conversations/{conversation_id}/messages")
+# async def get_messages(conversation_id: str):
+#     """Obtiene todos los mensajes de una conversación"""
+#     try:
+#         conv = await conversations_col.find_one({"_id": ObjectId(conversation_id)})
+#     except:
+#         raise HTTPException(status_code=400, detail="ID no válido")
+
+#     if not conv:
+#         raise HTTPException(status_code=404, detail="Conversación no encontrada")
+    
+#     return {"messages": conv.get("messages", [])}
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8001)
+    # uvicorn.run(app, host="0.0.0.0", port=8001)
+    uvicorn.run("api_conversations:app", host="0.0.0.0", port=8001, reload=False)

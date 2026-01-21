@@ -19,29 +19,34 @@ API_POINT_ENTRY_URL = f"{API_URL}/getResponseWithQuery"
 CONVERSATIONS_API_URL = "http://mongo-db-backend:8001"
 
 
-def create_new_conversation(first_query, title):
-    """Crea la conversación en DB usando el primer mensaje como referencia para el título."""
-    try:
-        # Usamos los primeros 20 caracteres del prompt como título para que sea descriptivo
-        # title = f"{first_query[:20]}..." if len(first_query) > 20 else first_query
-        response = requests.post(
-            f"{CONVERSATIONS_API_URL}/conversations/create",
-            json={"title": title, "user_id": "default_user"}
-        )
-        if response.status_code == 200:
-            return response.json()["conversation_id"]
-    except Exception as e:
-        st.error("Error al registrar la nueva conversación en la base de datos.", e)
-    return None
-
 def get_conversations():
     try:
-        response = requests.get(f"{CONVERSATIONS_API_URL}/conversations/list?user_id=default_user")
+        response = requests.get(f"{CONVERSATIONS_API_URL}/default_user/conversations/list")
         return response.json()["conversations"] if response.status_code == 200 else []
     except:
         return []
     
-def save_message_to_db(conversation_id, role, content):
+def save_message_to_db(user_id, user_question, content, title):
+    """Crea la conversación en DB usando el primer mensaje como referencia para el título."""
+    try:
+        # Usamos los primeros 20 caracteres del prompt como título para que sea descriptivo
+        # title = f"{first_query[:20]}..." if len(first_query) > 20 else first_query
+        
+        response = requests.post(
+            # f"{CONVERSATIONS_API_URL}/{user_id}conversations/list",
+            f"{CONVERSATIONS_API_URL}/{user_id}/conversations/message",
+            json={
+                "content": content,
+                "user_question": user_question,
+                "msg_type": "text",
+                "conver_title": title
+            }
+        )
+        if response.status_code == 200:
+            return response.json()
+    except Exception as e:
+        st.error("Error al registrar la nueva conversación en la base de datos.", e)
+    return None
     if not conversation_id: return
     try:
         requests.post(
@@ -49,14 +54,27 @@ def save_message_to_db(conversation_id, role, content):
             json={"role": role, "content": content}
         )
     except: pass
+    
+def get_user_message(raw_message):
+    return {"role": "user", "content": raw_message["user_question"] }
+    
+def get_system_user_response_message(raw_message):
+    return {"role": "assistant", "content": raw_message["response"] }
 
-def load_messages_from_db(conversation_id):
+def load_messages_from_db(conversation_id, user_id):
+    messages = []
     try:
-        response = requests.get(f"{CONVERSATIONS_API_URL}/conversations/{conversation_id}/messages")
+        response = requests.get(f"{CONVERSATIONS_API_URL}/{user_id}/conversations/{conversation_id}/message")
+        
         if response.status_code == 200:
-            return [{"role": m["role"], "content": m["content"]} for m in response.json()["messages"]]
-    except: return []
-    return []
+            raw_messages = response.json()["messages"]
+            for next_raw_message in raw_messages:
+                messages.append(get_user_message(next_raw_message))
+                messages.append(get_system_user_response_message(next_raw_message))
+            messages.append({"role": "user",  "content": query})
+        # messages = [{"role": "user",  "content": query}]
+    except: return messages
+    return messages
 
 
 # --- Gestión del Estado de la Sesión ---
@@ -87,7 +105,7 @@ with st.sidebar:
         if st.button(f"💬 {chat['title']}", key=chat["id"], use_container_width=True):
             st.session_state.current_conversation_id = chat["id"]
             st.session_state.title = chat['title']
-            st.session_state.messages = load_messages_from_db(chat["id"])
+            st.session_state.messages = load_messages_from_db(chat["id"], "default_user")
             st.rerun()
 
 if "title" in st.session_state and st.session_state.title is not None:
@@ -116,9 +134,6 @@ if prompt := st.chat_input("¿En qué puedo ayudarte?"):
             
             data = (response.json())['response']
             if 'error' not in data :
-                
-                
-                    
                 answer = data['answer'] # Aprovechamos para limpiar los \n
                 title = data['chat_title']
                 links = data['links']
@@ -140,15 +155,16 @@ if prompt := st.chat_input("¿En qué puedo ayudarte?"):
                 # --- GESTIÓN DE BASE DE DATOS ---
                 if st.session_state.current_conversation_id is None:
                     # Si es nuevo, creamos la conversación con el título de la IA
-                    new_id = create_new_conversation(prompt, title)
-                    if new_id:
-                        st.session_state.current_conversation_id = new_id
-                        st.session_state.title = title
+                    
+                    st.session_state.current_conversation_id = title
+                    st.session_state.title = title
                         
                 
                 # Guardar en memoria y DB
-                save_message_to_db(st.session_state.current_conversation_id, "user", prompt)
-                save_message_to_db(st.session_state.current_conversation_id, "assistant", full_answer)
+                
+                
+                save_message_to_db("default_user", prompt, full_answer, title)
+                
                 st.session_state.messages.append({"role": "assistant", "content": full_answer})
                 
                 # Forzamos rerun para que el título de la página se actualice arriba
