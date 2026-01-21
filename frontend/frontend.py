@@ -156,22 +156,22 @@ if prompt := st.chat_input("¿En qué puedo ayudarte?"):
             else:
                 st.write(data['error']['message'])
                 
-        # except Exception as e:
-        #     if DEBUG_MODE:
-        #         # Capturamos el error completo
-        #         error_detallado = traceback.format_exc()
+        except Exception as e:
+            if DEBUG_MODE:
+                # Capturamos el error completo
+                error_detallado = traceback.format_exc()
                 
-        #         # Lo imprimimos en la consola/terminal para que tú lo veas
-        #         print(error_detallado)
+                # Lo imprimimos en la consola/terminal para que tú lo veas
+                print(error_detallado)
                 
-        #         # En Streamlit, puedes mostrarlo en un desplegable para que no ensucie la UI
-        #         with st.expander("Ver detalles del error"):
-        #             st.code(error_detallado)
+                # En Streamlit, puedes mostrarlo en un desplegable para que no ensucie la UI
+                with st.expander("Ver detalles del error"):
+                    st.code(error_detallado)
                 
-        #         message_placeholder.error(f"Error: {e}")
+                message_placeholder.error(f"Error: {e}")
                 
-        #     else:
-        #         message_placeholder.error(f"Error: {e}")
+            else:
+                message_placeholder.error(f"Error: {e}")
 # else:
 #     if "title" not in st.session_state or st.session_state.title is None:
 st.title("WEB EN MANTENIMIENTO!!!!!")
