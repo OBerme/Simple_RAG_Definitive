@@ -5,7 +5,7 @@ services:
     # 1. Indicamos a Docker Compose que debe construir la imagen 
     # usando el Dockerfile en el directorio actual.
     build: 
-      context: ./backend
+      context: ./api
       dockerfile: Dockerfile
       # dockerfile: DockerfileFast
     
@@ -82,7 +82,7 @@ services:
     # 1. Indicamos a Docker Compose que debe construir la imagen 
     # usando el Dockerfile en el directorio actual.
     build: 
-      context: ./backend/no_sql_db
+      context: ./api/no_sql_db
       dockerfile: Dockerfile
     
     # 2. Mapeamos el puerto interno del contenedor (8000) al puerto 
@@ -96,9 +96,9 @@ services:
     # si cambias tu código Python, se reflejará automáticamente
     # sin tener que reconstruir la imagen.
     volumes:
-      - ./backend/no_sql_db:/mongo-db-backend
+      - ./api/no_sql_db:/mongo-db-backend
     env_file:
-      - ./backend/no_sql_db/.env
+      - ./api/no_sql_db/.env
     
     networks:
       - scraper-net

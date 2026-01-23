@@ -1,0 +1,7 @@
+streamlit
+uvicorn
+requests
+pydantic
+fastapi[standard]
+motor
+debugpy
