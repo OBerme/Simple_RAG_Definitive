@@ -1,19 +1,19 @@
 from fastapi import FastAPI
 
-from fileManager import FileManager
+from services.Files.fileManager import FileManager
 # from GoogleGemini.googleGeminiFilesUploaderFinal import getResponseUsingFiles, evaluar_documentos, obtener_contenidos_y_combinar
-from OpenAIChatGPT.APIInterfaceCallable import getResponseUsingFiles, evaluar_documentos, obtener_contenidos_y_combinar
-# from OpenAIChatGPT.APIInterfaceCallableMockApp import getResponseUsingFiles, evaluar_documentos, obtener_contenidos_y_combinar
+# from services.OpenAIChatGPT.APIInterfaceCallable import getResponseUsingFiles, evaluar_documentos, obtener_contenidos_y_combinar
+from services.OpenAIChatGPT.APIInterfaceCallableMockApp import getResponseUsingFiles, evaluar_documentos, obtener_contenidos_y_combinar
 # # from OpenAIChatGPT.APIInterfaceCallableFilesVersion import getResponseUsingFiles
 
-from OpenAIChatGPT.parser import get_json_model_response, get_list_links, get_list_response
+from services.OpenAIChatGPT.parser import get_json_model_response, get_list_links, get_list_response
 
 #Librerias para conseguir los datos de las paginas
 # from crawl.crawl_interface import get_links_to_folder, get_page_title
-from crawl.scraper import get_links_to_folder
-from crawl.metadata_extractor import generate_title_from_url
+from services.webscraper.crawl.scraper import get_links_to_folder
+from services.webscraper.crawl.metadata_extractor import generate_title_from_url
 
-from basicMarkdownAnaliticScraperFromUrls import scarpeMarkdownBasicInfo
+from services.webscraper.basicMarkdownAnaliticScraperFromUrls import scarpeMarkdownBasicInfo
 
 
 import re

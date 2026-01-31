@@ -1,11 +1,11 @@
 services:
 
   # Nombre de tu servicio (ej. 'mi-api-python')
-  api-chatgpt:
+  core:
     # 1. Indicamos a Docker Compose que debe construir la imagen 
     # usando el Dockerfile en el directorio actual.
     build: 
-      context: ./api
+      context: ./backend/core
       dockerfile: Dockerfile
       # dockerfile: DockerfileFast
     
@@ -19,11 +19,10 @@ services:
     # si cambias tu código Python, se reflejará automáticamente
     # sin tener que reconstruir la imagen.
     volumes:
-      - ./backend:/api-chatgpt
+      - ./backend/core:/core
 
     env_file:
-      # - ./backend/.env
-      - ./backend/.env
+      - ./backend/core/.env
       
 
     networks:

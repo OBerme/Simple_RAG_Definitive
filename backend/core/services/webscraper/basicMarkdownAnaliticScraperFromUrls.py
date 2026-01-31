@@ -5,7 +5,7 @@ from crawl4ai import JsonCssExtractionStrategy
 
 from crawl4ai.content_filter_strategy import PruningContentFilter
 
-from Analitics.finderActualizado import find_end_index_of_word, find_end_index_of_word_reverse
+from .Analitics.finderActualizado import find_end_index_of_word, find_end_index_of_word_reverse
 
 import re
 from urllib.parse import urlparse
@@ -270,18 +270,5 @@ async def scarpeMarkdownBasicInfo(urls, outputFolderRelativePath):
                 
             except:
                 continue
-            
-
-# async def scarpeTitleMarkdown(urls):
-#     config = getTitleMarkdownConfig()
-
-#     async with AsyncWebCrawler() as crawler:
-#         results = await crawler.arun_many(urls, config=config)
-#         final_results = []
-#         for res in results:
-#             try:
-#                 final_results.append(res.markdown)
-#             except:
-#                 continue
-#         return final_results
+        
         
