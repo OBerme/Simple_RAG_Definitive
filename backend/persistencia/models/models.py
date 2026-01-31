@@ -1,4 +1,4 @@
-
+from pydantic import BaseModel
 class MessageCreate(BaseModel):
     remote_user_id: str
     remote_conver_id: str

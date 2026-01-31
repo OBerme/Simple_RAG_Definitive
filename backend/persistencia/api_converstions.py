@@ -5,9 +5,9 @@ from datetime import datetime
 from motor.motor_asyncio import AsyncIOMotorClient
 from bson import ObjectId
 
-
+from models.models import MessageData
 # Models
-from api.no_sql.models.db import User
+# from api.no_sql.models.db import User
 
 import uuid
 

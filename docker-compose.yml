@@ -77,11 +77,11 @@ services:
   #   # env_file:
   #   #   - ./backend/db/.env
 
-  mongo-db-backend:
+  persistencia:
     # 1. Indicamos a Docker Compose que debe construir la imagen 
     # usando el Dockerfile en el directorio actual.
     build: 
-      context: ./api/no_sql_db
+      context: ./backend/persistencia
       dockerfile: Dockerfile
     
     # 2. Mapeamos el puerto interno del contenedor (8000) al puerto 
@@ -95,9 +95,9 @@ services:
     # si cambias tu código Python, se reflejará automáticamente
     # sin tener que reconstruir la imagen.
     volumes:
-      - ./api/no_sql_db:/mongo-db-backend
+      - ./backend/persistencia:/persistencia
     env_file:
-      - ./api/no_sql_db/.env
+      - ./backend/persistencia/.env
     
     networks:
       - scraper-net
