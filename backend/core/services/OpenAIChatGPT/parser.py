@@ -1,9 +1,13 @@
 SPLIT_KEY_STR = '-'
-SPLIT_LINKS_STR = '@'
+SPLIT_KEY_SEPA_MAX_QUANTI = 15
+SPLIT_KEY_SEPA_MIN_QUANTI = 10
+
+SPLIT_LINKS_PATTERN = '@'
+SPLIT_LINKS_MAX_QUANTI = 15
 SPLIT_LINKS_MIN_QUANTI = 10
 
 SPLIT_LINKS_SEPARATOR = ','
-SPLIT_LINKS_SEPA_MIN_QUANTI = 10
+
 DEBUG_MODE = True
 
 from services.OpenAIChatGPT.matcher import MatcherTool
@@ -20,11 +24,12 @@ def get_list_response(response):
     split_links = ""
     
     try:
-        split_key_pattern = MATCHER.get_pattern_caracter(response, SPLIT_LINKS_STR, SPLIT_LINKS_MIN_QUANTI)
+         
+        split_key_pattern = MATCHER.find_best_pattern(response, SPLIT_KEY_STR, SPLIT_KEY_SEPA_MAX_QUANTI, SPLIT_KEY_SEPA_MIN_QUANTI)
         split_sum_up = response.split(split_key_pattern, 2)
         sum_up = split_sum_up[1]
         
-        split_links_pattern = MATCHER.get_pattern_caracter(response, SPLIT_LINKS_SEPARATOR, SPLIT_LINKS_SEPA_MIN_QUANTI)
+        split_links_pattern = MATCHER.find_best_pattern(sum_up, SPLIT_LINKS_PATTERN, SPLIT_LINKS_MAX_QUANTI, SPLIT_LINKS_MIN_QUANTI)
         split_links = sum_up.split(split_links_pattern,2)
                     
         return [ split_sum_up[0], split_links[0], split_links[1]]
