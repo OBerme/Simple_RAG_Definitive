@@ -169,26 +169,26 @@ async def uploadFiles2API(query, links):
     delegate_get_title_url = lambda url: generate_title_from_url(url)
     response_json = get_json_model_response(response, delegate_get_title_url)
     
+    # message_data = MessageData(
+    #     content=answer,
+    #     msg_type="text",
+    #     user_question=query
+    #     conver_title=new_chat_title
+    # )
+    # response = await lnCoreContro.add_message(remote_user_id, message_data)
     return response_json
 
 
 @app.get("/{remote_user_id}/conversations/{remote_conver_id}/message")
-async def list_messages(remote_user_id, remote_conver_id):
-    """Lista las conversaciones de un usuario específico"""
-    manager = DBManagerInterface()
-    
-    messages = manager.get_conversation_messages_user(remote_user_id, remote_conver_id)
+async def list_messages(remote_user_id, remote_conver_id):    
+    messages = await lnCoreContro.list_messages(remote_user_id, remote_conver_id)
     return {"messages":messages}
 
 
 @app.get("/{remote_user_id}/conversations/list/")
 async def list_conversations(remote_user_id: str):
-    """Lista las conversaciones de un usuario específico"""
-    
-    response = lnCoreContro.list_conversations(remote_user_id)
-    # remote_user_id="jorge"
-    # conver = manager.get_sall_conversations_user(remote_user_id)
-    return  {"conversations" : response}
+    response = await lnCoreContro.list_conversations(remote_user_id)
+    return  response
 
 @app.post("/{remote_user_id}/conversations/message")
 async def add_message(remote_user_id: str,  message_data: MessageData):

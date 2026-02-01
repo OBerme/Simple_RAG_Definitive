@@ -9,7 +9,7 @@ from models.models import MessageData
 # Models
 # from api.no_sql.models.db import User
 
-from backend.persistencia.db.controller.ln_db_controller import LNDBController 
+from db.controller.ln_db_controller import LNDBController 
 
 # import debugpy
 
@@ -38,7 +38,7 @@ async def list_messages(remote_user_id, remote_conver_id):
     return {"messages":messages}
 
 
-@app.get("/{remote_user_id}/conversations/list/")
+@app.get("/{remote_user_id}/conversations/list")
 async def list_conversations(remote_user_id: str):
     """Lista las conversaciones de un usuario específico"""
     

@@ -1,10 +1,10 @@
-from db.message.message_controller import DBMessageController
+from .message.message_controller import DBMessageController
 from db.models.message.message_model import DBMessageModelTools
 
-from db.conversation.conver_controller import DBConversationController
+from .conversation.conver_controller import DBConversationController
 from db.models.conversation.conversation_model import DBConversationModelTools
 
-from db.user.user_controller import DBUserController
+from db.controller.user.user_controller import DBUserController
 from db.db_manager_connector import DBManagerConnector
 
 MONGO_URL= "mongodb://admin:tu_password_seguro@mongodb:27017/"

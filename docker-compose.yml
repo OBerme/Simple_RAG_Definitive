@@ -75,7 +75,7 @@ services:
     volumes:
       - ./backend/persistencia:/persistencia
     env_file:
-      - ./backend/no_sql_d/.env
+      - ./backend/persistencia/.env
     
     networks:
       - scraper-net

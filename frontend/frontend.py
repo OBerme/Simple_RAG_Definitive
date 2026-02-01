@@ -17,7 +17,7 @@ API_POINT_ENTRY_URL = f"{API_URL}/getResponseWithQuery"
 # Asumimos que correrá en el puerto 8001 localmente
 # CONVERSATIONS_API_URL = "http://db-backend:8001"
 CONVERSATIONS_API_URL = API_URL
-REMOTE_USER_ID = "default_user"
+REMOTE_USER_ID = "oscar"
 
 def get_conversations():
     try:
@@ -105,7 +105,7 @@ with st.sidebar:
         if st.button(f"💬 {chat['title']}", key=chat["id"], use_container_width=True):
             st.session_state.current_conversation_id = chat["id"]
             st.session_state.title = chat['title']
-            st.session_state.messages = load_messages_from_db(chat["id"], "default_user")
+            st.session_state.messages = load_messages_from_db(chat["id"], REMOTE_USER_ID)
             st.rerun()
 
 if "title" in st.session_state and st.session_state.title is not None:
@@ -163,7 +163,7 @@ if prompt := st.chat_input("¿En qué puedo ayudarte?"):
                 # Guardar en memoria y DB
                 
                 
-                save_message_to_db("default_user", prompt, full_answer, title)
+                save_message_to_db(REMOTE_USER_ID, prompt, full_answer, title)
                 
                 st.session_state.messages.append({"role": "assistant", "content": full_answer})
                 
