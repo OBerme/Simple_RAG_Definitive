@@ -44,4 +44,4 @@ EXPOSE 8001
 # Comando para iniciar la aplicación. 
 # Reemplaza 'app:app' con la ruta a tu aplicación si es diferente 
 # (por ejemplo, 'main:app' si tu archivo es main.py)
-CMD ["fastapi", "run", "api_converstions.py", "--host", "0.0.0.0", "--port", "8001"]
+CMD ["fastapi", "run", "api.py", "--host", "0.0.0.0", "--port", "8001"]

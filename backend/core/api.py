@@ -182,7 +182,7 @@ async def uploadFiles2API(query, links):
 @app.get("/{remote_user_id}/conversations/{remote_conver_id}/message")
 async def list_messages(remote_user_id, remote_conver_id):    
     messages = await lnCoreContro.list_messages(remote_user_id, remote_conver_id)
-    return {"messages":messages}
+    return messages
 
 
 @app.get("/{remote_user_id}/conversations/list/")
