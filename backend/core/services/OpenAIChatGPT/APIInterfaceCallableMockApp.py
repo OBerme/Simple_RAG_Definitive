@@ -17,7 +17,7 @@ DEBUG_MODE=True
 # La clave API se cargará automáticamente de la variable de entorno OPENAI_API_KEY
 # (Asegúrate de configurar esta variable en tu .env o Docker Compose)
 
-CHANGE_PROMPT = False
+CHANGE_PROMPT = True
 
 PROMPT_EXAMPLE_1 = """
 ## Desde a3responde puedes hacer el seguimiento de tus casos
@@ -95,10 +95,10 @@ Consejos prácticos para adaptar la exportación a tus necesidades
 
 Si me dices cuánta información quieres exactamente en el Excel (solo nómina, o también datos personales y centro de trabajo; y si necesitas un único archivo o varias hojas), te propongo un conjunto de pasos ya adaptados a tu versión y a tu flujo de trabajo para que puedas generar el Excel en una sola operación.
 
----------------
+-------------
 
 Exportar nómina y datos para Excel
-@@@@@@@@@@@@@@@
+@@@@@@@@@@@@
 https://a3responde.wolterskluwer.com/es/s/article/exportar-datos-personales-y-economicos-a-excel, https://a3responde.wolterskluwer.com/es/s/article/listado-con-datos-de-trabajadores-para-tramitar-los-ere-y-erte, https://a3responde.wolterskluwer.com/es/s/article/guia-empleados-hogar
 """
 

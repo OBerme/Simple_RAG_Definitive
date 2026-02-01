@@ -1,20 +1,36 @@
-SPLIT_KEY_STR = '---------------'
-SPLIT_LINKS_STR = '@@@@@@@@@@@@@@@'
+SPLIT_KEY_STR = '-'
+SPLIT_LINKS_STR = '@'
+SPLIT_LINKS_MIN_QUANTI = 10
+
 SPLIT_LINKS_SEPARATOR = ','
+SPLIT_LINKS_SEPA_MIN_QUANTI = 10
 DEBUG_MODE = True
 
+from services.OpenAIChatGPT.matcher import MatcherTool
+MATCHER = MatcherTool()
 
 def clean_response_str(response):
     response = response.replace('\n', '')
     return response.strip()
     
+
 def get_list_response(response):
-    split_sum_up = response.split(SPLIT_KEY_STR, 2)
-    sum_up = split_sum_up[1]
-    split_links = sum_up.split(SPLIT_LINKS_STR,2)
+    global MATCHER
+    sum_up = ""
+    split_links = ""
     
-    return [ split_sum_up[0], split_links[0], split_links[1]]
-    # return [ split_sum_up[0]]
+    try:
+        split_key_pattern = MATCHER.get_pattern_caracter(response, SPLIT_LINKS_STR, SPLIT_LINKS_MIN_QUANTI)
+        split_sum_up = response.split(split_key_pattern, 2)
+        sum_up = split_sum_up[1]
+        
+        split_links_pattern = MATCHER.get_pattern_caracter(response, SPLIT_LINKS_SEPARATOR, SPLIT_LINKS_SEPA_MIN_QUANTI)
+        split_links = sum_up.split(split_links_pattern,2)
+                    
+        return [ split_sum_up[0], split_links[0], split_links[1]]
+    except :
+        return [ "", "", ""]
+        # return [ split_sum_up[0]]
 
 
 def get_list_links(links):

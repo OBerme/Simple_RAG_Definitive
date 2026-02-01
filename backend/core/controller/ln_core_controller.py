@@ -6,7 +6,7 @@ from services.models.message import MessageData
 from controller.persistencia.ln_persistencia import LNPersistencia
 
 from services.Files.fileManager import FileManager
-from services.OpenAIChatGPT.parser import get_json_model_response, get_list_links, get_list_response
+from services.OpenAIChatGPT.parser import get_json_model_response
 
 # Call to APIS
 # from GoogleGemini.googleGeminiFilesUploaderFinal import getResponseUsingFiles, evaluar_documentos, obtener_contenidos_y_combinar
@@ -129,7 +129,7 @@ class LNCoreController:
     
     
     # When the conversation already exists
-    async def get_response_answer_new_converation(self, query, remote_user_id, remote_conver_id):
+    async def get_response_answer_2_conversation(self, query, remote_user_id, remote_conver_id):
         final_response = await self.get_response_answer(query)
         
         messageData = MessageData(
@@ -144,7 +144,7 @@ class LNCoreController:
         return final_response
     
     # When there is a new conversation
-    async def get_response_answer_2_converation(self, query, remote_user_id):
+    async def get_response_answer_new_conversation(self, query, remote_user_id):
         final_response = await self.get_response_answer(query)
         
         messageData = MessageData(

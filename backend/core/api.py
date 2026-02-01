@@ -17,7 +17,6 @@ logging.basicConfig(filename='api.log', level=logging.ERROR)
 logging.basicConfig(filename='api.log', level=logging.INFO)
 
 # Importamos los modelos de los servicios
-from services.models.message import MessageData
 
 CONVERSATIONS_API_URL = "http://persistencia:8001"
 
@@ -38,8 +37,8 @@ lnCoreContro = LNCoreController()
 @app.get("/{remote_user_id}/{remote_conver_id}/getResponseWithQuery")
 async def getResponseWithQueryConver(query, remote_user_id, remote_conver_id):
 # json = ""
-# try:   
-    json = await lnCoreContro.get_response_answer_new_converation(query, remote_user_id, remote_conver_id)
+# try:                                                             
+    json = await lnCoreContro.get_response_answer_2_conversation(query, remote_user_id, remote_conver_id)
 # except Exception as error:
 #     print(error)
 #     logger.error(error)
@@ -56,7 +55,7 @@ async def getResponseWithQueryConver(query, remote_user_id, remote_conver_id):
 async def getResponseWithQuery(query, remote_user_id):
     json = ""
     try:   
-        json = await lnCoreContro.get_response_answer_2_converation(query, remote_user_id)
+        json = await lnCoreContro.get_response_answer_new_conversation(query, remote_user_id)
     except Exception as error:
         print(error)
         logger.error(error)
