@@ -47,9 +47,48 @@ async def list_conversations(remote_user_id: str):
 
 @app.post("/{remote_user_id}/conversations/message")
 async def add_message(remote_user_id: str,  message_data: MessageData):
-    return manager.create_message(remote_user_id, message_data.conver_title, message_data.content, message_data.user_question)
+    try:
+        # Intentamos ejecutar la lógica del manager
+        manager.create_message(
+            remote_user_id, 
+            message_data.conver_title, 
+            message_data.content, 
+            message_data.user_question
+        )
+        return {"status":"ok"}
+    except Exception as e:
+        # Capturamos cualquier error y lo mandamos en el JSON
+        # Usamos HTTPException para que el código de estado sea 500 o 400
+        raise HTTPException(
+            status_code=500, 
+            detail={
+                "status": "error",
+                "message": str(e)
+            }
+        )
+
+@app.post("/{remote_user_id}/conversations/first_message")
+async def add_first_message(remote_user_id: str,  message_data: MessageData):
+    try:
+        manager.create_first_message(remote_user_id, message_data.conver_title, message_data.content, message_data.user_question)
+        return {"status":"ok"}
+    except Exception as e:
+        # Capturamos cualquier error y lo mandamos en el JSON
+        # Usamos HTTPException para que el código de estado sea 500 o 400
+        raise HTTPException(
+            status_code=500, 
+            detail={
+                "status": "error",
+                "message": str(e)
+            }
+        )
+
+
+        
+
 
 if __name__ == "__main__":
     import uvicorn
     # uvicorn.run(app, host="0.0.0.0", port=8001)
     uvicorn.run("api_conversations:app", host="0.0.0.0", port=8001, reload=False)
+    

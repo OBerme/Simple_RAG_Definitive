@@ -25,26 +25,43 @@ class LNDBController:
         
         
         return self.db_conversation_controller.get_conver_db_name_user_id(user_id)
-        
-        
-    def create_message(self, remote_user_id, remote_conver_id, content, user_question, msg_type='text'):
+    
+    # Enables the user to create the first message in the conversation
+    def create_first_message(self, remote_user_id, remote_conver_id, content, user_question, msg_type='text'): 
         conver = None
         conver_id = None
         
         user = self.db_user_controller.get_or_create_user(remote_user_id)
         user_id = user["_id"]
+        
+        db_conver = self.get_db_conver(remote_user_id)
+        exists_conver = self.db_conversation_controller.exist_conversation(remote_conver_id, db_conver)   
+        if not exists_conver:
+            conver = self.db_conversation_controller.create_conversation( db_conver, remote_conver_id)
+            conver_id = conver["_id"]
+            self.append_message_2_conver(conver_id, content, msg_type,db_conver, remote_conver_id, exists_conver, user_question)
+        else:
+            raise ValueError("Existe la conversacion")
+    
+    # Enables the user to append a new message to the conversation
+    def create_message(self, remote_user_id, remote_conver_id, content, user_question, msg_type='text'):
+        conver = None
+        conver_id = None
         # numConver = user["numConver"]+1
         
+        if not self.db_user_controller.exists_user(remote_user_id):
+            raise ValueError("No existe el usuario")
         
         db_conver = self.get_db_conver(remote_user_id)
         exists_conver = self.db_conversation_controller.exist_conversation(remote_conver_id, db_conver)
         if exists_conver:
             conver = self.db_conversation_controller.get_conversation(remote_conver_id, db_conver)
             conver_id = conver["_id"]
+            self.append_message_2_conver(conver_id, content, msg_type,db_conver, remote_conver_id, exists_conver, user_question)
         else:
+            raise ValueError("No existe la conversacion")
             # self.db_manager.update_num_conver_user(remote_user_id, numConver)
-            conver = self.db_conversation_controller.create_conversation( db_conver, remote_conver_id)
-            conver_id = conver["_id"]
+           
             
         self.append_message_2_conver(conver_id, content, msg_type,db_conver, remote_conver_id, exists_conver, user_question)
     

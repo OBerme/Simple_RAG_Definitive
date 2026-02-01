@@ -49,3 +49,44 @@ class DBUserController:
             return_document=True
         )
         return user
+
+    def get_or_create_user(self, remote_id):
+        """
+        Busca al usuario por su remoteId y devuelve el documento completo
+        (incluyendo el _id generado por MongoDB).
+        """
+        clean_remote_id = remote_id.strip()
+        
+        # Upsert: Si no existe, lo crea. Si existe, lo devuelve.
+        user = self.db.users.find_one_and_update(
+            {"remoteId": clean_remote_id},
+            {"$setOnInsert": {"remoteId": clean_remote_id}},
+            upsert=True,
+            return_document=True
+        )
+        return user
+
+    def exists_user(self, remote_id: str) -> bool:
+        """
+        Comprueba si un usuario existe en la base de datos.
+        Devuelve True si existe, False si no (o si hay un error).
+        """
+        if not remote_id:
+            return False
+
+        clean_id = remote_id.strip()
+
+        try:
+            # Buscamos solo el _id para que la consulta sea ultra rápida
+            # Si encuentra algo, devolverá un dict solo con el _id. Si no, None.
+            user = self.db.users.find_one(
+                {"remoteId": clean_id}, 
+                {"_id": 1}
+            )
+            
+            # Convertimos el resultado a booleano (None -> False, dict -> True)
+            return user is not None
+
+        except PyMongoError as e:
+            logger.error(f"Error al comprobar existencia del usuario {clean_id}: {e}")
+            return False
