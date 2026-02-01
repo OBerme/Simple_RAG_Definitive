@@ -39,3 +39,17 @@ class Persistencia:
                 }
             )
             return self.get_response(response)
+        
+    async def add_first_message(self, remote_user_id: str,  message_data: MessageData):
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                # f"{CONVERSATIONS_API_URL}/{user_id}conversations/list",
+                f"{CONVERSATIONS_API_URL}/{remote_user_id}/conversations/first_message",
+                json={
+                    "content": message_data.content,
+                    "user_question": message_data.user_question,
+                    "msg_type": "text",
+                    "conver_title": message_data.conver_title
+                }
+            )
+            return self.get_response(response)

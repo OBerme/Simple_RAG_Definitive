@@ -15,3 +15,7 @@ class LNPersistencia:
     async def add_message(self, remote_user_id: str,  message_data: MessageData):
         # return self.persis.add_message(self, remote_user_id  message_data)
         return await self.persis.add_message(remote_user_id, message_data)
+    
+    async def add_first_message(self, remote_user_id: str,  message_data: MessageData):
+                # return self.persis.add_message(self, remote_user_id  message_data)
+        return await self.persis.add_first_message(remote_user_id, message_data)

@@ -154,7 +154,7 @@ class LNCoreController:
             conver_title=final_response["chat_title"]
         )
         
-        await self.add_message(remote_user_id, messageData)
+        await self.add_first_message(remote_user_id, messageData)
         
         return final_response
     
@@ -180,10 +180,11 @@ class LNCoreController:
             "chat_title": response_json["chat_title"]
         }
         
-        
-    
     async def add_message(self, remote_user_id: str,  message_data: MessageData):
         return await self.lnPersis.add_message(remote_user_id, message_data)
+    
+    async def add_first_message(self, remote_user_id: str,  message_data: MessageData):
+        return await self.lnPersis.add_first_message(remote_user_id, message_data)
     
     async def list_messages(self, remote_user_id, remote_conver_id):
         return await self.lnPersis.list_messages( remote_user_id, remote_conver_id)
