@@ -17,75 +17,92 @@ DEBUG_MODE=True
 # La clave API se cargará automáticamente de la variable de entorno OPENAI_API_KEY
 # (Asegúrate de configurar esta variable en tu .env o Docker Compose)
 
-def obtener_contenidos_y_combinar(lista_archivos_contenidos_matrix):
-    """
-    Combina el contenido de los archivos en un solo string, limitando a los primeros 5.
-    (La lógica es idéntica a la versión de Gemini).
-    """
-    
-    # max_list_matrix_files = 
-    contenido_total = ""
-    for next_contenido_fichero in lista_archivos_contenidos_matrix:
-        nombre_archivo = next_contenido_fichero[0]
-        try:
-            # Encapsulamos cada documento para que el modelo sepa dónde empieza y termina
-            contenido_total += f"--- INICIO DOCUMENTO: {nombre_archivo} ---\n"
-            contenido_total += next_contenido_fichero[1] + "\n"
-            contenido_total += f"--- FIN DOCUMENTO: {nombre_archivo} ---\n\n"
-        except Exception:
-            # En este contexto, si el contenido ya está en la matriz, esto rara vez se usa
-            print(f"Advertencia: Error al procesar el contenido de: {nombre_archivo}")
-    return contenido_total
+CHANGE_PROMPT = False
 
-async def evaluar_documentos(contenido_combinado: str, query: str, instruccion_sistema: str):
-    """
-    Llama a la API de OpenAI para evaluar los documentos y generar la respuesta.
-    """
-#     return """
-#          Para darte de alta en la Seguridad Social hay que decidir primero de qué tipo de alta se trata, ya que los procedimientos difieren según sea autónomo, régimen general (MA – alta) o alta por Sistema Red. A continuación te resumo las opciones más habituales y los pasos prácticos para cada una, para que puedas escoger la que corresponde a tu caso.    
+PROMPT_EXAMPLE_1 = """
+## Desde a3responde puedes hacer el seguimiento de tus casos
 
-# 1) Alta de un trabajador autónomo (trabajador por cuenta propia)
+Para hacer un **correcto seguimiento de tus casos** y ver todas las
+interacciones que has tenido, puedes accedes a “**Casos** ” de **a3responde**.
 
-# - Crear la ficha del trabajador: en la ficha nueva, asigna las características necesarias para un autónomo. En el apartado de Cotización deja en blanco los campos correspondientes al Grupo de Tarifa y al Epígrafe de Accidentes, ya que estos autónomos no cotizan al Régimen General.
+En el apartado "**Todos los casos** " puedes ver la relación de tus casos, tanto
+los abiertos, como los cerrados, con toda la información relativa al caso
+(número de caso, fecha de creación, si está abierto o cerrado, etc.):
 
-# - Informar un concepto salarial si aplica: si vas a informar la Seguridad Social del autónomo mediante un concepto salarial, en la ruta Tablas/Conceptos/Conceptos Salariales utiliza la opción Previsión IRPF y asigna el código correspondiente para que el sistema tenga en cuenta la previsión de IRPF (por ejemplo, el código 457). Si en tu empresa el concepto se aplica como retribución en especie, en los indicadores del concepto (para el código 457) marca el indicador Cpto. Especies y especifica si es a cargo de la Empresa o del Trabajador. Pulsa Aceptar para guardar.
+**Si has creado un caso** , este queda registrado en “**Casos abiertos** ”.
+Puedes acceder a él pulsando sobre el número del caso.
 
-# - Consideraciones finales: este proceso es directo y se centra en adaptar la ficha para que el sistema entienda que no hay cotización al Régimen General y que, si corresponde, se gestione la previsión de IRPF. Si necesitas tratar al autónomo como partícipe de una nómina específica (p. ej., remuneración en especie), puedes usar los indicadores indicados.       
+En el campo "**Origen del caso** " puedes ver si el caso se ha creado desde
+a3responde o desde el asistente virtual. En el siguiente ejemplo, podemos ver
+que el caso se ha dado de alta desde el asistente virtual y, por tanto, se
+visualiza la descripción "**ChatBot** ":
 
-# 2) Alta de un trabajador en MA – Alta (Régimen General y Agrario)
+**Importante:** Si la respuesta ofrecida no ha resuelto tu consulta, o no has
+recibido noticias del equipo de Soporte, **no es necesario crear un nuevo
+caso**. Puedes continuar la comunicación con nosotros desde el **caso original
+en a3responde** o desde el **email de seguimiento** que recibiste, siempre que
+el caso esté dentro del plazo establecido.
 
-# - Campos obligatorios: en los movimientos de alta informa el código de convenio oficial aplicable al trabajador. Si el convenio de la empresa ya está registrado, se rellenará automáticamente; si no, tendrás que seleccionar un convenio de la lista o introducirlo manualmente. Ten en cuenta que si informas manualmente un convenio que no existe, el sistema puede mostrar el aviso “No existe el convenio en la empresa”, pero el fichero se generará correctamente.
+Para hacerlo, simplemente escribe tu comentario en el campo correspondiente y
+pulsa **"Agregar comentario"**.
 
-# - CNO y contratación: el campo CNO se rellenará automáticamente a partir de la información de CNO (ocupación) en Contratación/Listado contrato de la ficha del trabajador.
+###  ¿Cuándo puedes responder a un caso?
 
-# - Preparar movimiento MA desde la ficha: al crear la ficha o al modificar la fecha de alta y guardar, la aplicación mostrará un aviso para preparar el movimiento; al pulsar Aceptar, el movimiento quedará en una “bolsa” de acciones preparadas para enviar.
+Los casos pueden encontrarse en varios estados, pero lo más importante es saber
+**cuándo puedes seguir escribiendo en el mismo caso** y **cuándo debes crear uno
+nuevo** :
 
-# - Nueva Acción de Afiliaciones: ve a Nómina / Comunic@ción / Afiliaciones y selecciona Nueva Acción. Elige al trabajador (o a la empresa), la acción MA – Alta Sucesiva (Régimen General y Agrario), la fecha y el indicador de subrogación si corresponde. Pulsa Aceptar para preparar la acción. Luego, utiliza Sustituir la lista de afiliaciones o Agregar afiliaciones a la lista para seleccionar los trabajadores y generar los ficheros de afiliación.
 
-# - Enfoque para altas masivas: si necesitas dar de alta a varios trabajadores a la vez, utiliza el formato Excel para MA – Alta sucesiva (Régimen General y Agrario): Exporta el formato, completa los datos de alta, importa el archivo y genera las altas. Esto facilita la gestión masiva.
+  * **Nuevo:** El caso se ha creado y puedes añadir comentarios o anotaciones. Este es el **momento ideal para aportar toda la información relevante** desde el inicio.
+  * **En proceso:** El caso ya está siendo gestionado por un agente. **Puedes seguir escribiendo en el mismo caso si necesitas añadir información** adicional o hacer comentarios.
+  * **Resuelto** : Aunque el caso se haya dado por finalizado, **puedes seguir respondiendo**. Si añades un comentario, el caso se **reabrirá automáticamente**.
+  * **Cerrado** : El caso ya no admite respuestas. En este supuesto, deberás **crear un nuevo caso**. Para facilitar la gestión, te recomendamos **mencionar el número del caso anterior**.
+--- FIN DOCUMENTO: a3responde.wolterskluwer.com_es_s_article_Seguimiento-de-tus-casos ---
 
-# - Verificación y envío: recuerda que al entrar en Afiliaciones, por defecto se mostrará la relación de movimientos pendientes; puedes acotar la búsqueda. Una vez lista la selección, genera el alta y, si aplica, genera un fichero AFI para enviar a través de Siltra o del canal que uses en tu empresa. En la ficha del trabajador podrás ver la fecha de envío en Controles (Afiliación Sistema Red Enviado) y, cuando corresponda, podrás proceder a los procesos de envío.
+--- LINK: https://a3responde.wolterskluwer.com/es/s/article/guia-empleados-hogar ---
 
-# - Consejos prácticos: asegúrate de disponer del código de convenio correcto y de que la fecha de alta esté alineada con la contratación real. Si tu empresa tiene variantes de convenios o subrogaciones, revisa esos campos para evitar inconsistencias en las nóminas y en la Seguridad Social.
 
-# 3) Alta de un trabajador por Sistema Red (Siltra)
+Enviando solicitud al modelo gpt-5-nano...
+Contenido:  Para generar un Excel con los datos de tus empleados, tienes varias opciones según lo que necesites exportar y la versión de tu sistema. En general, la mejor ruta es exportar directamente desde el área de nómina o, si necesitas un listado más específico para ERTE/ERE, crear un formato personalizado y exportarlo a Excel. A continuación te doy las vías más habituales y sus pasos prácticos.      
 
-# - Opción desde la ficha: en Datos/ Trabajadores/ Mantenimiento Datos, accede a Afiliación Sistema Red. Despliega Acción y selecciona MA – Alta Sucesiva; pulsa Preparar para enviar. La acción quedará acumulada en una bolsa de acciones listas para procesar.
+Primero, la exportación directa de datos personales y económicos a Excel
+- Verifica si tu sistema tiene disponible la función de exportación en la versión que usas. Esta funcionalidad está descrita como disponible en la versión PLUS; si no la tienes, podrías necesitar un ajuste de versión o una alternativa de listado.
+- Accede a Gestión / Generador de informes / Datos Personales/Económicos.
+- Elige las empresas de las que quieres exportar. En “Datos a Exportar” podrás configurar qué tipo de paga exportar (por ejemplo: Mensual, Finiquito, Extra, Atrasos, Anticipo, etc.) y el periodo de la paga que te interesa.
+- Ten en cuenta que solo se exportarán los trabajadores que tengan pagas calculadas en ese periodo; si necesitas incluir a todos, ajusta el periodo o la configuración de las pagas.
+- Campos Disponibles: selecciona los datos personales que quieres incluir en el archivo Excel (tipo de documento, DNI, Centro de Trabajo, Apellidos y Nombre, etc.). Por defecto suelen estar todos marcados; desmarca los que no necesites y marca los que sí.
+- Opciones de selección: puedes usar la opción Marcar/Desmarcar todos para agilizar la selección de campos.
+- Genera el archivo: pulsa Listar o Enviar a Excel. Se abrirá automáticamente un archivo de Excel con los datos personales combinados con los importes calculados de las pagas en el periodo indicado.
+- Consejos y consideraciones: al exportar, revisa que la selección de Campos Disponibles cubra los datos que necesitas (por ejemplo, identificar a cada empleado por DNI, nombre completo, centro de trabajo y las columnas de los importes). Si necesitas un desglose por centros de trabajo, puedes utilizar opciones de exportación que agrupen o creen hojas separadas, dependiendo de la configuración de tu entorno.
 
-# - Opción desde Afiliaciones: ve a Seguridad Social / Afiliaciones y pulsa Nuevo. Selecciona el trabajador (o trabajadores) y la acción MA – Alta Sucesiva, indica la fecha de alta y pulsa Preparar para enviar. Una vez preparadas, selecciona a los trabajadores y pulsa Generar. Se creará un fichero AFI en la ruta RED/VIPTC2/AFI (o la ruta que tenga tu instalación). Este fichero es lo que se envía a la Seguridad Social a través del canal correspondiente.
+Listados orientados a ERTE/ERE para obtener datos de los trabajadores
+- Si lo que buscas es un listado específico para la tramitación de ERTE/ERE, puedes crear un informe con datos de trabajadores en ERTE. 
+- Ve a Listados / Documentos de gestión / Resumen de nómina.
+- Abre la sección de formato y crea uno nuevo: describe el formato y añade los campos que necesites. En tu ejemplo, se pueden incluir NIF, NASS, Fecha de alta, Código de contrato, Fecha de inicio y fin de contrato, Código de categoría, Descripción de categoría, CNO (código de ocupación), Provincia, Importe bruto, y el importe de salario por concepto (configuración de empresa y concepto salarial).
+- Ordena los campos y guarda el formato. Luego genera el listado utilizando ese formato y pulsa Listar o Enviar a Excel. El resultado será un archivo de Excel que contiene los datos solicitados y, si configuras el desglose por Centros de Trabajo, obtendrás una hoja por centro.
+- Este método es particularmente útil cuando necesitas registrar datos personales del trabajador junto con las retribuciones y otros conceptos de nómina para un periodo anual o específico, y ofrece flexibilidad para ajustar qué campos llevar al Excel.
 
-# - Envío y controles: tras generar, accede a Siltra para procesar las remesas de Afiliación. En la ficha del trabajador, en la sección de Controles, verás la fecha de envío de la Afiliación Sistema Red. Una vez enviado, podrás ver el estado “Afiliación Sistema Red Enviado”. Si todo está correcto, el siguiente paso es confirmar en Siltra y cerrar el ciclo de alta.
+Guía para Empleados del Hogar (opciones de exportación y listados)
+- Si trabajas con el Régimen de Empleados del Hogar, también existen rutas para generar nómina y listados de costes. Aunque el procedimiento varía, puedes crear listados de costes y la nómina desde la propia interfaz de Hogar. Esto incluye aspectos como la base de cotización por tramos y la gestión de retenciones, además de la posibilidad de generar listados que ayuden a cuadrar el coste real para el empleador.
+- En este régimen, se recomienda seguir las rutas específicas de ese módulo para obtener la exportación de datos y los listados de costes, y considerar la obtención de recibos de salario y la generación de informes de costes para la contabilidad del hogar.
+- Si te interesa este caso particular, puedo darte pasos adaptados al flujo exacto que usos en Hogar y ayudarte a preparar un Excel con las columnas que necesitas (por ejemplo, datos del trabajador, centro de trabajo, categorías, y los importes de nómina correspondientes).
 
-# - Consejos prácticos: es crucial completar el código de convenio en la acción MA; si el centro ya tiene ese código informando, normalmente se rellena automáticamente. Verifica también que la ocupación y el CNO estén correctos en la ficha para que coincidan con las altas y con las nóminas.
+Consejos prácticos para adaptar la exportación a tus necesidades
+- Define con claridad qué datos quieres en el Excel: identificación del empleado (DNI/NIF), datos de contacto o centro de trabajo, datos de la nómina (importes de paga), y cualquier campo adicional como sexo, puesto, categoría, o código de contrato.
+- Decide si quieres un único archivo con todas las columnas o varias hojas: por ejemplo, una hoja con datos personales y otra con importes de paga, o una hoja por centro de trabajo si la opción de desglose por Centro de Trabajo está disponible.
+- Si trabajas con ERTE/ERE, la opción de formato personalizado te facilita adaptar exactamente qué campos se exportan y en qué orden. Esto ayuda a que el Excel tenga una estructura lista para presentar a la gerencia o a la autoridad competente.
+- Recuerda que, si necesitas información adicional que el sistema no muestre por defecto, puedes ampliar los Campos Disponibles incluyendo campos de seguridad social, código de contrato, información de nómina y otros conceptos salariales, siempre respetando la configuración y permisos de tu sistema.
 
-# Si me dices cuál es el caso concreto (autónomo, Régimen General/Agrario o Sistema Red) y qué herramientas/datos tienes a mano (convenio, fecha de alta, ocupación, código CNO), te guío paso a paso con las acciones exactas que debes ejecutar y te dejo una lista de comprobación adaptada a tu entorno.
+Si me dices cuánta información quieres exactamente en el Excel (solo nómina, o también datos personales y centro de trabajo; y si necesitas un único archivo o varias hojas), te propongo un conjunto de pasos ya adaptados a tu versión y a tu flujo de trabajo para que puedas generar el Excel en una sola operación.
 
-# ---------------
-# Alta de trabajador...
-# @@@@@@@@@@@@@@@
-# https://a3responde.wolterskluwer.com/es/s/article/como-crear-un-trabajador-autonomo, https://a3responde.wolterskluwer.com/es/s/article/afiliaciones-como-generar-el-movimiento-ma-alta-de-los-trabajadores, https://a3responde.wolterskluwer.com/es/s/article/como-hacer-una-afiliacion-de-un-trabajador-por-sistema-red
-#     """
-    return """
+---------------
+
+Exportar nómina y datos para Excel
+@@@@@@@@@@@@@@@
+https://a3responde.wolterskluwer.com/es/s/article/exportar-datos-personales-y-economicos-a-excel, https://a3responde.wolterskluwer.com/es/s/article/listado-con-datos-de-trabajadores-para-tramitar-los-ere-y-erte, https://a3responde.wolterskluwer.com/es/s/article/guia-empleados-hogar
+"""
+
+PROMPT_EXAMPLE_2 = """
     Para configurar los mínimos de stock de forma efectiva conviene distinguir entre dos conceptos clave: el stock mínimo y el punto de pedido (ROP, por sus siglas en inglés). El stock mínimo es la reserva mínima que quieres mantener en almacén para hacer frente a variaciones de demanda o imprevistos sin quedarte sin inventorios, mientras que el punto de pedido es la cantidad de existencias que, al alcanzarse, activa una reposición para evitar quedarse sin stock antes de recibir el pedido. En la práctica, se suelen vincular ambos conceptos a una política de reabastecimiento que persiga un nivel de servicio deseado y unas condiciones de coste razonables.
 
     Pasos prácticos para configurarlos
@@ -162,6 +179,39 @@ async def evaluar_documentos(contenido_combinado: str, query: str, instruccion_s
     @@@@@@@@@@@@@@@
     https://a3responde.wolterskluwer.com/es/s/article/como-crear-un-trabajador-autonomo, https://a3responde.wolterskluwer.com/es/s/article/como-hacer-una-afiliacion-de-un-trabajador-por-sistema-red, https://a3responde.wolterskluwer.com/es/s/article/190-gastos-de-seguridad-social-se-duplican-en-a01-a02, https://a3responde.wolterskluwer.com/es/s/article/afiliaciones-como-generar-el-movimiento-ma-alta-de-los-trabajadores
     """
+def obtener_contenidos_y_combinar(lista_archivos_contenidos_matrix):
+    """
+    Combina el contenido de los archivos en un solo string, limitando a los primeros 5.
+    (La lógica es idéntica a la versión de Gemini).
+    """
+    
+    # max_list_matrix_files = 
+    contenido_total = ""
+    for next_contenido_fichero in lista_archivos_contenidos_matrix:
+        nombre_archivo = next_contenido_fichero[0]
+        try:
+            # Encapsulamos cada documento para que el modelo sepa dónde empieza y termina
+            contenido_total += f"--- INICIO DOCUMENTO: {nombre_archivo} ---\n"
+            contenido_total += next_contenido_fichero[1] + "\n"
+            contenido_total += f"--- FIN DOCUMENTO: {nombre_archivo} ---\n\n"
+        except Exception:
+            # En este contexto, si el contenido ya está en la matriz, esto rara vez se usa
+            print(f"Advertencia: Error al procesar el contenido de: {nombre_archivo}")
+    return contenido_total
+
+async def evaluar_documentos(contenido_combinado: str, query: str, instruccion_sistema: str):
+    """
+    Llama a la API de OpenAI para evaluar los documentos y generar la respuesta.
+    """
+    global CHANGE_PROMPT
+    prompt = ""
+    if CHANGE_PROMPT :
+        prompt = PROMPT_EXAMPLE_1
+    else: 
+        prompt = PROMPT_EXAMPLE_2
+        
+    CHANGE_PROMPT = not CHANGE_PROMPT
+    return prompt
 
 # Función de enrutamiento que utiliza la lógica combinada
 #Pre: list_matrix_files:should be a matrix with the name and the content of the file, like this way:

@@ -35,13 +35,28 @@ app.add_middleware(
 
 lnCoreContro = LNCoreController()
 
-
+@app.get("/{remote_user_id}/{remote_conver_id}/getResponseWithQuery")
+async def getResponseWithQueryConver(query, remote_user_id, remote_conver_id):
+# json = ""
+# try:   
+    json = await lnCoreContro.get_response_answer_new_converation(query, remote_user_id, remote_conver_id)
+# except Exception as error:
+#     print(error)
+#     logger.error(error)
+#     json = {
+#         "error":{
+#             "message" : "Ocurrio un problema dentro de la API " + str(error)
+#         }
+#     }
+    
+    return {"response":json}
+    
 
 @app.get("/{remote_user_id}/getResponseWithQuery")
 async def getResponseWithQuery(query, remote_user_id):
     json = ""
     try:   
-        json = await lnCoreContro.get_response_answer(query, remote_user_id)
+        json = await lnCoreContro.get_response_answer_2_converation(query, remote_user_id)
     except Exception as error:
         print(error)
         logger.error(error)
@@ -60,7 +75,7 @@ async def list_messages(remote_user_id, remote_conver_id):
     return messages
 
 
-@app.get("/{remote_user_id}/conversations/list/")
+@app.get("/{remote_user_id}/conversations/list")
 async def list_conversations(remote_user_id: str):
     response = await lnCoreContro.list_conversations(remote_user_id)
     return  response

@@ -10,8 +10,8 @@ from services.OpenAIChatGPT.parser import get_json_model_response, get_list_link
 
 # Call to APIS
 # from GoogleGemini.googleGeminiFilesUploaderFinal import getResponseUsingFiles, evaluar_documentos, obtener_contenidos_y_combinar
-from services.OpenAIChatGPT.APIInterfaceCallable import getResponseUsingFiles, evaluar_documentos, obtener_contenidos_y_combinar
-# from services.OpenAIChatGPT.APIInterfaceCallableMockApp import getResponseUsingFiles, evaluar_documentos, obtener_contenidos_y_combinar
+# from services.OpenAIChatGPT.APIInterfaceCallable import getResponseUsingFiles
+from services.OpenAIChatGPT.APIInterfaceCallableMockApp import getResponseUsingFiles
 # # from OpenAIChatGPT.APIInterfaceCallableFilesVersion import getResponseUsingFiles
 
 
@@ -27,6 +27,7 @@ FOLDER_TO_SAVE = './documentos_guardados'
 DEBUG_MODE = False
 
 MAX_URLS = 5
+
 
 SYSTEM_INSTRUCTIONS = """
             Eres un analista de documentos experimentado.
@@ -98,7 +99,7 @@ class LNCoreController:
         with open(json_urls_path, 'r') as file:
             urls = json.load(file) 
             
-        if urls.length >= MAX_URLS :
+        if len(urls) > MAX_URLS :
             urls = urls[:MAX_URLS]
         return urls # select the firts 5 links of the documents
 
@@ -125,7 +126,39 @@ class LNCoreController:
             full_answer += f"📄 [{link.get('title')}]({link.get('raw_link')})\n\n"
         return full_answer
     
-    async def get_response_answer(self, query, remote_user_id):
+    
+    
+    # When the conversation already exists
+    async def get_response_answer_new_converation(self, query, remote_user_id, remote_conver_id):
+        final_response = await self.get_response_answer(query)
+        
+        messageData = MessageData(
+            content=final_response["answer"],
+            msg_type="text",
+            user_question=query,
+            conver_title=remote_conver_id
+        )
+        
+        await self.add_message(remote_user_id, messageData)
+        
+        return final_response
+    
+    # When there is a new conversation
+    async def get_response_answer_2_converation(self, query, remote_user_id):
+        final_response = await self.get_response_answer(query)
+        
+        messageData = MessageData(
+            content=final_response["answer"],
+            msg_type="text",
+            user_question=query,
+            conver_title=final_response["chat_title"]
+        )
+        
+        await self.add_message(remote_user_id, messageData)
+        
+        return final_response
+    
+    async def get_response_answer(self, query):
         await self.getLinksFromQuery(query)
         links = await self.getListLinksFile()
 
@@ -142,20 +175,11 @@ class LNCoreController:
         
         FileManager.deleteAllFiles(FOLDER_TO_SAVE)
         
-        
-        messageData = MessageData(
-            content=full_answer,
-            msg_type="text",
-            user_question=query,
-            conver_title=response_json["chat_title"]
-        )
-        
-        await self.add_message(remote_user_id, messageData)
-        
         return {
             "answer":full_answer,
             "chat_title": response_json["chat_title"]
         }
+        
         
     
     async def add_message(self, remote_user_id: str,  message_data: MessageData):

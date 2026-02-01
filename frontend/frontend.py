@@ -18,6 +18,10 @@ API_URL = "http://172.17.0.1:8000"
 CONVERSATIONS_API_URL = API_URL
 REMOTE_USER_ID = "oscar"
 
+
+def new_conversation_query_url(remote_user_id, remote_conver_id):
+    return f"{API_URL}/{remote_user_id}/{remote_conver_id}/getResponseWithQuery"
+
 def query_url(remote_user_id):
     return f"{API_URL}/{remote_user_id}/getResponseWithQuery"
 
@@ -27,36 +31,16 @@ def get_conversations():
         return response.json()["conversations"] if response.status_code == 200 else []
     except:
         return []
-    
-def save_message_to_db(user_id, user_question, content, title):
-    """Crea la conversación en DB usando el primer mensaje como referencia para el título."""
-    try:
-        # Usamos los primeros 20 caracteres del prompt como título para que sea descriptivo
-        # title = f"{first_query[:20]}..." if len(first_query) > 20 else first_query
-        
-        response = requests.post(
-            # f"{CONVERSATIONS_API_URL}/{user_id}conversations/list",
-            f"{CONVERSATIONS_API_URL}/{user_id}/conversations/message",
-            json={
-                "content": content,
-                "user_question": user_question,
-                "msg_type": "text",
-                "conver_title": title
-            }
-        )
-        if response.status_code == 200:
-            return response.json()
-    except Exception as e:
-        st.error("Error al registrar la nueva conversación en la base de datos.", e)
-    return None
-    if not conversation_id: return
-    try:
-        requests.post(
-            f"{CONVERSATIONS_API_URL}/conversations/{conversation_id}/messages",
-            json={"role": role, "content": content}
-        )
-    except: pass
-    
+
+def make_query(remote_user_id, prompt):
+    response = ""
+    remote_conver_id = st.session_state.current_conversation_id
+    if remote_conver_id :
+        response = requests.get(new_conversation_query_url(remote_user_id, remote_conver_id), params={"query": prompt, "remote_conver_id":remote_conver_id})
+    else:
+        response = requests.get(query_url(remote_user_id), params={"query": prompt})
+    return response
+
 def get_user_message(raw_message):
     return {"role": "user", "content": raw_message["user_question"] }
     
@@ -73,9 +57,8 @@ def load_messages_from_db(conversation_id, user_id):
             for next_raw_message in raw_messages:
                 messages.append(get_user_message(next_raw_message))
                 messages.append(get_system_user_response_message(next_raw_message))
-            messages.append({"role": "user",  "content": query})
-        # messages = [{"role": "user",  "content": query}]
-    except: return messages
+            
+    except:  messages = []
     return messages
 
 
@@ -130,7 +113,8 @@ if prompt := st.chat_input("¿En qué puedo ayudarte?"):
     with st.chat_message("assistant"):
         message_placeholder = st.empty()
         try:
-            response = requests.get(query_url(REMOTE_USER_ID), params={"query": prompt})
+            response = make_query(REMOTE_USER_ID,prompt)
+           
             
             if DEBUG_MODE_RESPONSE : st.write(response)
             
