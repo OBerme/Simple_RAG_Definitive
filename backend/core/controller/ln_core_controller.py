@@ -1,7 +1,7 @@
 
 # Importamos los modelos de los servicios
 from services.models.message import MessageData
-from models.persistencia.ln_persistencia import LNPersistencia
+from controller.persistencia.ln_persistencia import LNPersistencia
 
 class LNCoreController:
     
@@ -10,4 +10,4 @@ class LNCoreController:
     
 
     async def add_message(self, remote_user_id: str,  message_data: MessageData):
-        return self.lnPersis.add_message(remote_user_id, message_data)
+        return await self.lnPersis.add_message(remote_user_id, message_data)

@@ -192,22 +192,8 @@ async def list_conversations(remote_user_id: str):
 
 @app.post("/{remote_user_id}/conversations/message")
 async def add_message(remote_user_id: str,  message_data: MessageData):
-    async with httpx.AsyncClient() as client:
-        response = await client.post(
-            # f"{CONVERSATIONS_API_URL}/{user_id}conversations/list",
-            f"{CONVERSATIONS_API_URL}/{remote_user_id}/conversations/message",
-            json={
-                "content": message_data.content,
-                "user_question": message_data.user_question,
-                "msg_type": "text",
-                "conver_title": message_data.conver_title
-            }
-        )
-        return Response(
-            content=response.content,
-            status_code=response.status_code,
-            media_type="application/json"
-        )
+    response = await lnCoreContro.add_message(remote_user_id, message_data)
+    return response
 
 
 
