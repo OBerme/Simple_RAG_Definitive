@@ -16,12 +16,12 @@ API_POINT_ENTRY_URL = f"{API_URL}/getResponseWithQuery"
 # URL de la nueva API para guardar conversaciones en MongoDB
 # Asumimos que correrá en el puerto 8001 localmente
 # CONVERSATIONS_API_URL = "http://db-backend:8001"
-CONVERSATIONS_API_URL = "http://mongo-db-backend:8001"
-
+CONVERSATIONS_API_URL = API_URL
+REMOTE_USER_ID = "default_user"
 
 def get_conversations():
     try:
-        response = requests.get(f"{CONVERSATIONS_API_URL}/default_user/conversations/list")
+        response = requests.get(f"{CONVERSATIONS_API_URL}/{REMOTE_USER_ID}/conversations/list")
         return response.json()["conversations"] if response.status_code == 200 else []
     except:
         return []

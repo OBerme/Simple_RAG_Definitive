@@ -10,7 +10,7 @@ from db.db_manager_connector import DBManagerConnector
 MONGO_URL= "mongodb://admin:tu_password_seguro@mongodb:27017/"
 MONGO_DEFAULT_DB = "mi_chat_app"
 
-class DBManagerInterface:
+class LNDBController:
     
     def __init__(self):
         self.db = DBManagerConnector.get_db_instance(MONGO_URL, MONGO_DEFAULT_DB)

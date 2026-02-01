@@ -1,4 +1,10 @@
-from fastapi import FastAPI
+# from fastapi import FastAPI
+
+from fastapi import FastAPI, Response
+import httpx
+
+
+from controller.ln_core_controller import LNCoreController
 
 from services.Files.fileManager import FileManager
 # from GoogleGemini.googleGeminiFilesUploaderFinal import getResponseUsingFiles, evaluar_documentos, obtener_contenidos_y_combinar
@@ -15,7 +21,6 @@ from services.webscraper.crawl.metadata_extractor import generate_title_from_url
 
 from services.webscraper.basicMarkdownAnaliticScraperFromUrls import scarpeMarkdownBasicInfo
 
-
 import re
 import json
 import logging
@@ -26,9 +31,17 @@ logger = logging.getLogger(__name__)
 logging.basicConfig(filename='api.log', level=logging.ERROR)
 logging.basicConfig(filename='api.log', level=logging.INFO)
 
+# Importamos los modelos de los servicios
+from services.models.message import MessageData
+
+CONVERSATIONS_API_URL = "http://persistencia:8001"
+
 DEBUG_MODE = True
 
 app = FastAPI()
+
+
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -38,6 +51,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+lnCoreContro = LNCoreController()
 
 output_file = "enlaces_extraidos"
 folder_to_save = './documentos_guardados'
@@ -156,8 +170,44 @@ async def uploadFiles2API(query, links):
     response_json = get_json_model_response(response, delegate_get_title_url)
     
     return response_json
-    
 
+
+@app.get("/{remote_user_id}/conversations/{remote_conver_id}/message")
+async def list_messages(remote_user_id, remote_conver_id):
+    """Lista las conversaciones de un usuario específico"""
+    manager = DBManagerInterface()
+    
+    messages = manager.get_conversation_messages_user(remote_user_id, remote_conver_id)
+    return {"messages":messages}
+
+
+@app.get("/{remote_user_id}/conversations/list/")
+async def list_conversations(remote_user_id: str):
+    """Lista las conversaciones de un usuario específico"""
+    
+    response = lnCoreContro.list_conversations(remote_user_id)
+    # remote_user_id="jorge"
+    # conver = manager.get_sall_conversations_user(remote_user_id)
+    return  {"conversations" : response}
+
+@app.post("/{remote_user_id}/conversations/message")
+async def add_message(remote_user_id: str,  message_data: MessageData):
+    async with httpx.AsyncClient() as client:
+        response = await client.post(
+            # f"{CONVERSATIONS_API_URL}/{user_id}conversations/list",
+            f"{CONVERSATIONS_API_URL}/{remote_user_id}/conversations/message",
+            json={
+                "content": message_data.content,
+                "user_question": message_data.user_question,
+                "msg_type": "text",
+                "conver_title": message_data.conver_title
+            }
+        )
+        return Response(
+            content=response.content,
+            status_code=response.status_code,
+            media_type="application/json"
+        )
 
 
 
