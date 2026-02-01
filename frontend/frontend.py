@@ -11,13 +11,15 @@ DEBUG_MODE_RESPONSE = False
 # URL de tu API original (la que procesa el prompt)
 # API_URL = "http://api-chatgpt:8000"
 API_URL = "http://172.17.0.1:8000"
-API_POINT_ENTRY_URL = f"{API_URL}/getResponseWithQuery"
 
 # URL de la nueva API para guardar conversaciones en MongoDB
 # Asumimos que correrá en el puerto 8001 localmente
 # CONVERSATIONS_API_URL = "http://db-backend:8001"
 CONVERSATIONS_API_URL = API_URL
 REMOTE_USER_ID = "oscar"
+
+def query_url(remote_user_id):
+    return f"{API_URL}/{remote_user_id}/getResponseWithQuery"
 
 def get_conversations():
     try:
@@ -128,7 +130,7 @@ if prompt := st.chat_input("¿En qué puedo ayudarte?"):
     with st.chat_message("assistant"):
         message_placeholder = st.empty()
         try:
-            response = requests.get(API_POINT_ENTRY_URL, params={"query": prompt})
+            response = requests.get(query_url(REMOTE_USER_ID), params={"query": prompt})
             
             if DEBUG_MODE_RESPONSE : st.write(response)
             
@@ -136,7 +138,7 @@ if prompt := st.chat_input("¿En qué puedo ayudarte?"):
             if 'error' not in data :
                 answer = data['answer'] # Aprovechamos para limpiar los \n
                 title = data['chat_title']
-                links = data['links']
+                
                 
                 # answer= "esto seria la respuesta del texto"
                 # links=["link 1", "link 2", "link 3"]
@@ -146,12 +148,9 @@ if prompt := st.chat_input("¿En qué puedo ayudarte?"):
                 
                 
                 # # Formatear la respuesta final
-                full_answer = f"{answer}\n\n**Enlaces de interés:**\n\n"
-                for link in links:
-                    full_answer += f"📄 [{link.get('title')}]({link.get('raw_link')})\n\n"
+                # full_answer = f"{answer}"
+                message_placeholder.markdown(answer)
                 
-                message_placeholder.markdown(full_answer)
-
                 # --- GESTIÓN DE BASE DE DATOS ---
                 if st.session_state.current_conversation_id is None:
                     # Si es nuevo, creamos la conversación con el título de la IA
@@ -161,11 +160,8 @@ if prompt := st.chat_input("¿En qué puedo ayudarte?"):
                         
                 
                 # Guardar en memoria y DB
-                
-                
-                save_message_to_db(REMOTE_USER_ID, prompt, full_answer, title)
-                
-                st.session_state.messages.append({"role": "assistant", "content": full_answer})
+                # save_message_to_db(REMOTE_USER_ID, prompt, full_answer, title)
+                st.session_state.messages.append({"role": "assistant", "content": answer})
                 
                 # Forzamos rerun para que el título de la página se actualice arriba
                 st.rerun()
