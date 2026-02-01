@@ -93,9 +93,15 @@ with st.sidebar:
             st.session_state.messages = load_messages_from_db(chat["id"], REMOTE_USER_ID)
             st.rerun()
 
-if "title" in st.session_state and st.session_state.title is not None:
-    st.title(st.session_state.title)
+# CASO 1: Chat nuevo y vacío (Estado inicial tras dar al botón "Nueva conversación")
+if st.session_state.current_conversation_id is None and not st.session_state.messages:
+    st.title("🚀 Nueva Conversación")
+    st.info("Escribe tu primera pregunta abajo para comenzar.")
 
+# CASO 2: Chat con título (Conversaciones del historial o ya iniciadas)
+elif "title" in st.session_state and st.session_state.title:
+    st.title(st.session_state.title)
+    
 # Mostrar mensajes existentes
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
@@ -170,8 +176,8 @@ if prompt := st.chat_input("¿En qué puedo ayudarte?"):
                 message_placeholder.error(f"Error: {e}")
 # else:
 #     if "title" not in st.session_state or st.session_state.title is None:
-st.title("WEB EN MANTENIMIENTO!!!!!")
-st.write("Los resultados de la web están siendo testeados. Si quiere probar la versión definitiva escriba a Óscar Bermejo Domínguez https://teams.microsoft.com/l/chat/48:notes/conversations?context=%7B%22contextType%22%3A%22chat%22%7D")
+# st.title("WEB EN MANTENIMIENTO!!!!!")
+# st.write("Los resultados de la web están siendo testeados. Si quiere probar la versión definitiva escriba a Óscar Bermejo Domínguez https://teams.microsoft.com/l/chat/48:notes/conversations?context=%7B%22contextType%22%3A%22chat%22%7D")
 
 
     

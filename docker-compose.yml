@@ -90,7 +90,7 @@ services:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: tu_password_seguro
     env_file:
-      - ./backend/no_sql_db/.env.mongo
+      - ./backend/persistencia/.env.mongo
     networks:
       - scraper-net
 

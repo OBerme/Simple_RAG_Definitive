@@ -34,7 +34,7 @@ def get_list_response(response):
                     
         return [ split_sum_up[0], split_links[0], split_links[1]]
     except :
-        return [ "", "", ""]
+        return [ response, "", ""]
         # return [ split_sum_up[0]]
 
 

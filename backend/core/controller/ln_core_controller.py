@@ -10,8 +10,8 @@ from services.OpenAIChatGPT.parser import get_json_model_response
 
 # Call to APIS
 # from GoogleGemini.googleGeminiFilesUploaderFinal import getResponseUsingFiles, evaluar_documentos, obtener_contenidos_y_combinar
-# from services.OpenAIChatGPT.APIInterfaceCallable import getResponseUsingFiles
-from services.OpenAIChatGPT.APIInterfaceCallableMockApp import getResponseUsingFiles
+from services.OpenAIChatGPT.APIInterfaceCallable import getResponseUsingFiles
+# from services.OpenAIChatGPT.APIInterfaceCallableMockApp import getResponseUsingFiles
 # # from OpenAIChatGPT.APIInterfaceCallableFilesVersion import getResponseUsingFiles
 
 
@@ -74,6 +74,7 @@ SYSTEM_INSTRUCTIONS = """
             link 1, link 2, link 3"
             IMPORTANTE: SIGUE SIEMPRE ÉSTA ESTRUCTURA Y NO HAGAS COSAS DIFERENTES. Ni metas una línea que ponga Resumen: ... ni nada por el estilo,
             SIGUE ESA ESTRUCTURA SIEMPRE.
+            MUY IMPORTANTE, NO AÑADAS NADA MÁS AL FINAL. ME REFIERO, ten un apartado que contenga el texto principal, otro con el resumen de 1 a 3 palabras y como último los linsk, ES MUY IMPORTANTE QUE NO TE SALGAS DE ESTA ESTRUCTURA, SIGUELA SIEMPRE.
             
             Aqui tienes un ejemplo para que te guies sobre como debería de ser una respuesta:
             
@@ -121,9 +122,11 @@ class LNCoreController:
         
         links = response_json['links']
         
-        full_answer = f"{response_json['answer']}\n\n**Enlaces de interés:**\n\n"
-        for link in links:
-            full_answer += f"📄 [{link.get('title')}]({link.get('raw_link')})\n\n"
+        full_answer = f"{response_json['answer']}"
+        if len(links) > 0:
+            full_answer += "\n\n**Enlaces de interés:**\n\n"
+            for link in links:
+                full_answer += f"📄 [{link.get('title')}]({link.get('raw_link')})\n\n"
         return full_answer
     
     
