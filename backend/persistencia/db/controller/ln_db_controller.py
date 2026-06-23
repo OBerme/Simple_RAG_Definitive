@@ -31,14 +31,9 @@ class LNDBController:
         conver = None
         conver_id = None
         
-        
-        
         db_conver = self.get_db_conver(remote_user_id)
         exists_conver = self.db_conversation_controller.exist_conversation(remote_conver_id, db_conver)   
-        if not exists_conver:
-            user = self.db_user_controller.get_or_create_user(remote_user_id)
-            user_id = user["_id"]
-            
+        if not exists_conver:            
             conver = self.db_conversation_controller.create_conversation( db_conver, remote_conver_id)
             conver_id = conver["_id"]
             self.append_message_2_conver(conver_id, content, msg_type,db_conver, remote_conver_id, exists_conver, user_question)
