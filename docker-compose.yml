@@ -1,82 +1,42 @@
 services:
-
-  # Nombre de tu servicio (ej. 'mi-api-python')
-  core:
-    # 1. Indicamos a Docker Compose que debe construir la imagen 
-    # usando el Dockerfile en el directorio actual.
-    build: 
-      context: ./backend/core
-      dockerfile: Dockerfile
-      # dockerfile: DockerfileFast
-    
-    # 2. Mapeamos el puerto interno del contenedor (8000) al puerto 
-    # de tu máquina local (8000) para poder acceder a la backend.
-    ports:
-      - "8000:8000"
-      
-    # 3. Mapeamos el código local al contenedor. 
-    # Esto es ÚTIL PARA EL DESARROLLO (hot-reloading): 
-    # si cambias tu código Python, se reflejará automáticamente
-    # sin tener que reconstruir la imagen.
-    volumes:
-      - ./backend/core:/core
-
-    env_file:
-      - ./backend/core/.env
-      
-
-    networks:
-      - scraper-net
-    
-    # 5. Comando para reiniciar si falla (opcional)
-    restart: always
-
   streamlit-frontend:
-    # 1. Indicamos a Docker Compose que debe construir la imagen 
-    # usando el Dockerfile en el directorio actual.
-    build: 
-      context: ./frontend
-      dockerfile: Dockerfile
-    
-    # 2. Mapeamos el puerto interno del contenedor (8000) al puerto 
-    # de tu máquina local (8000) para poder acceder a la API.
+    build: ./frontend
     ports:
       - "8501:8501"
-      
-    # 3. Mapeamos el código local al contenedor. 
-    # Esto es ÚTIL PARA EL DESARROLLO (hot-reloading): 
-    # si cambias tu código Python, se reflejará automáticamente
-    # sin tener que reconstruir la imagen.
-    volumes:
-      - ./frontend:/app-frontend
-    
-    # 5. Comando para reiniciar si falla (opcional)
-    restart: always
+    environment:
+      - USER_ID=demo
+    command: streamlit run frontend.py --server.port=8501 --server.address=0.0.0.0
     networks:
       - scraper-net
 
+  streamlit-frontend-presen:
+    build:
+      context: ./frontend
+    ports:
+      - "8502:8502"
+    environment:
+      - USER_ID=oscar
+    command: streamlit run frontend.py --server.port=8502 --server.address=0.0.0.0
+    networks:
+      - scraper-net
+
+  core:
+    build: ./backend/core
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/core/.env
+    networks:
+      - scraper-net
+
+
   persistencia:
-    # 1. Indicamos a Docker Compose que debe construir la imagen 
-    # usando el Dockerfile en el directorio actual.
-    build: 
-      context: ./backend/persistencia
-      dockerfile: Dockerfile
-    
-    # 2. Mapeamos el puerto interno del contenedor (8000) al puerto 
-    # de tu máquina local (8000) para poder acceder a la API.
+    build: ./backend/persistencia
     ports:
       - "8001:8001"
       - "5690:5690"
-      
-    # 3. Mapeamos el código local al contenedor. 
-    # Esto es ÚTIL PARA EL DESARROLLO (hot-reloading): 
-    # si cambias tu código Python, se reflejará automáticamente
-    # sin tener que reconstruir la imagen.
-    volumes:
-      - ./backend/persistencia:/persistencia
     env_file:
       - ./backend/persistencia/.env
-    
     networks:
       - scraper-net
 

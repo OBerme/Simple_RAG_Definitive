@@ -2,6 +2,7 @@ import streamlit as st
 import requests
 import traceback  
 from datetime import datetime
+import os
 # from API.APIParser import get_list_response
 
 DEBUG_MODE = True
@@ -16,7 +17,8 @@ API_URL = "http://172.17.0.1:8000"
 # Asumimos que correrá en el puerto 8001 localmente
 # CONVERSATIONS_API_URL = "http://db-backend:8001"
 CONVERSATIONS_API_URL = API_URL
-REMOTE_USER_ID = "oscar"
+# REMOTE_USER_ID = "oscar"
+REMOTE_USER_ID = os.environ.get("USER_ID", "demo")
 
 
 def new_conversation_query_url(remote_user_id, remote_conver_id):
