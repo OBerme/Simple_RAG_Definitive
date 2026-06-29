@@ -170,7 +170,6 @@ def getIndexOfInit(array_content):
     
     return finalIndex
 
-#To be done with R studio
 def getIndexOfFinal(array_content):
     keyWord = "LikeDislike"
     array_content_length = len(array_content)
@@ -245,30 +244,21 @@ async def scarpeMarkdownBasicInfo(urls, outputFolderRelativePath):
         results = await crawler.arun_many(urls, config=config)
         
         for res in results:
-            try:
                 
-                file_name = url_to_filename(res.url)
-                document_name = outputFolderRelativePath  + "/" + file_name + ".md"
-                
-                data_to_save = res.markdown
-                longitud_inicial = len(data_to_save)
-                if debug_mode: print("Longitud: ", longitud_inicial) 
-                initIndex = getIndexOfInit(data_to_save)
-                finalIndex = getIndexOfFinal(data_to_save) 
-                
-                try:
-                    if debug_mode: print("Initial index: ", initIndex)
-                    data_to_save = data_to_save[initIndex:-finalIndex]
-                    # data_to_save = data_to_save[:]
-                    if debug_mode:  print("Longitud final: ", len(data_to_save)) 
-                    with open(document_name, 'w', encoding='utf-8') as file:
-                        file.write(data_to_save)
-                except:
-                    with open("./errors.log", 'w', encoding='utf-8') as file:
-                        file.write("Error consiguiendo la longitud final: " + file_name + ", longitud inicial: " + longitud_inicial + " ,index inicial: " + initIndex + " ,index final: " + finalIndex)
-                    continue
-                
-            except:
-                continue
+            file_name = url_to_filename(res.url)
+            document_name = outputFolderRelativePath  + "/" + file_name + ".md"
+            
+            data_to_save = res.markdown
+            longitud_inicial = len(data_to_save)
+            if debug_mode: print("Longitud: ", longitud_inicial) 
+            initIndex = getIndexOfInit(data_to_save)
+            finalIndex = getIndexOfFinal(data_to_save) 
+            
+            if debug_mode: print("Initial index: ", initIndex)
+            data_to_save = data_to_save[initIndex:-finalIndex]
+            if debug_mode:  print("Longitud final: ", len(data_to_save)) 
+            with open(document_name, 'w', encoding='utf-8') as file:
+                file.write(data_to_save)
+              
         
         

@@ -18,8 +18,6 @@ logging.basicConfig(filename='api.log', level=logging.INFO)
 
 # Importamos los modelos de los servicios
 
-CONVERSATIONS_API_URL = "http://persistencia:8001"
-
 DEBUG_MODE = True
 
 app = FastAPI()
@@ -36,17 +34,17 @@ lnCoreContro = LNCoreController()
 
 @app.get("/{remote_user_id}/{remote_conver_id}/getResponseWithQuery")
 async def getResponseWithQueryConver(query, remote_user_id, remote_conver_id):
-# json = ""
-# try:                                                             
-    json = await lnCoreContro.get_response_answer_2_conversation(query, remote_user_id, remote_conver_id)
-# except Exception as error:
-#     print(error)
-#     logger.error(error)
-#     json = {
-#         "error":{
-#             "message" : "Ocurrio un problema dentro de la API " + str(error)
-#         }
-#     }
+    json = ""
+    try:                                                             
+        json = await lnCoreContro.get_response_answer_2_conversation(query, remote_user_id, remote_conver_id)
+    except Exception as error:
+        print(error)
+        logger.error(error)
+        json = {
+            "error":{
+                "message" : "Ocurrio un problema dentro de la API " + str(error)
+            }
+        }
     
     return {"response":json}
     
@@ -75,7 +73,7 @@ async def list_messages(remote_user_id, remote_conver_id):
 
 
 @app.get("/{remote_user_id}/conversations/list")
-async def list_conversations(remote_user_id: str):
+async def list_conversations(remote_user_id):
     response = await lnCoreContro.list_conversations(remote_user_id)
     return  response
 

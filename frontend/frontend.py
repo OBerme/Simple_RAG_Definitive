@@ -21,10 +21,10 @@ CONVERSATIONS_API_URL = API_URL
 REMOTE_USER_ID = os.environ.get("USER_ID", "demo")
 
 
-def new_conversation_query_url(remote_user_id, remote_conver_id):
+def query_url(remote_user_id, remote_conver_id):
     return f"{API_URL}/{remote_user_id}/{remote_conver_id}/getResponseWithQuery"
 
-def query_url(remote_user_id):
+def new_conversation_query_url(remote_user_id):
     return f"{API_URL}/{remote_user_id}/getResponseWithQuery"
 
 def get_conversations():
@@ -38,9 +38,10 @@ def make_query(remote_user_id, prompt):
     response = ""
     remote_conver_id = st.session_state.current_conversation_id
     if remote_conver_id :
-        response = requests.get(new_conversation_query_url(remote_user_id, remote_conver_id), params={"query": prompt, "remote_conver_id":remote_conver_id})
+        response = requests.post(query_url(remote_user_id, remote_conver_id),
+                                 params={"query": prompt, "remote_conver_id":remote_conver_id})
     else:
-        response = requests.get(query_url(remote_user_id), params={"query": prompt})
+        response = requests.post(new_conversation_query_url(remote_user_id), params={"query": prompt})
     return response
 
 def get_user_message(raw_message):
